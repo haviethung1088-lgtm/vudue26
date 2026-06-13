@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tuyển sinh vào lớp 6 THCS Vũ Duệ năm học 2026-2027</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0a0f1e;--bg2:#0f172a;--card:#1e293b;--card2:#182030;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.16);
+  --t1:#e2e8f0;--t2:#94a3b8;--t3:#64748b;
+  --r:#f43f5e;--g:#10b981;--b:#3b82f6;--y:#f59e0b;--gold:#fbbf24;
+  --rad:12px;--rad-sm:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden}
+.layout{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:300px;min-width:300px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sb-logo{padding:16px 18px 12px;border-bottom:1px solid var(--border)}
+.sb-logo h2{font-size:12px;color:var(--t3);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.sb-logo p{font-size:11px;color:var(--t3);margin-top:2px}
+.sb-tabs{display:flex;border-bottom:1px solid var(--border)}
+.sb-tab{flex:1;padding:9px 0;text-align:center;font-size:11px;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:.2s}
+.sb-tab.active{color:var(--r);border-bottom-color:var(--r)}
+.sb-panel{flex:1;overflow-y:auto;padding:12px}
+.sb-panel.hidden{display:none}
+
+/* Table editor */
+.tbl-wrap{overflow-x:auto;margin-top:4px}
+table.editor{width:100%;border-collapse:collapse;font-size:11px}
+table.editor th{background:rgba(255,255,255,0.06);color:var(--t2);padding:4px 5px;text-align:left;white-space:nowrap}
+table.editor td{padding:2px 3px;border-bottom:1px solid var(--border)}
+table.editor tr.me-row td{background:rgba(251,191,36,.12)}
+input.cel{background:transparent;border:none;color:var(--t1);width:100%;font-size:11px;outline:none;padding:1px 3px;border-radius:3px}
+input.cel:focus{background:rgba(255,255,255,0.08)}
+.del-btn{background:rgba(244,63,94,.15);border:none;color:var(--r);cursor:pointer;border-radius:4px;font-size:10px;padding:1px 5px}
+.add-row-btn{margin-top:6px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--g);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;width:100%}
+
+/* Settings */
+.cfg-row{margin-bottom:10px}
+.cfg-row label{display:block;font-size:11px;color:var(--t2);margin-bottom:3px}
+.cfg-row input,.cfg-row select{width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--border2);color:var(--t1);padding:6px 8px;border-radius:7px;font-size:12px;outline:none}
+.cfg-row input:focus{border-color:var(--r)}
+.apply-btn{width:100%;background:var(--r);border:none;color:#fff;padding:8px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;margin-top:4px}
+
+/* CSV tab */
+.csv-ta{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--t1);border-radius:7px;padding:8px;font-size:11px;height:160px;resize:vertical;outline:none;font-family:monospace}
+.csv-btns{display:flex;gap:6px;margin-top:8px}
+.csv-btn{flex:1;padding:6px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;border:1px solid}
+.csv-btn.replace{background:rgba(244,63,94,.1);border-color:rgba(244,63,94,.4);color:var(--r)}
+.csv-btn.append{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.4);color:var(--g)}
+.csv-btn.export{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.4);color:var(--b)}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:18px 20px}
+
+/* Header */
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.hdr-left h1{font-size:16px;font-weight:700;color:var(--t1);margin-bottom:6px}
+.sbd-badge{display:inline-block;background:var(--r);color:#fff;font-size:22px;font-weight:800;padding:4px 14px;border-radius:8px;letter-spacing:.03em;margin-bottom:6px}
+.hdr-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--t3)}
+.hdr-meta span{display:flex;align-items:center;gap:4px}
+.print-btn{background:rgba(255,255,255,0.07);border:1px solid var(--border2);color:var(--t2);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:12px;white-space:nowrap}
+.print-btn:hover{background:rgba(255,255,255,0.12);color:var(--t1)}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;background:var(--card2);border:1px solid var(--border);border-radius:var(--rad);padding:10px 14px}
+.fb-group{display:flex;flex-direction:column;gap:3px}
+.fb-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.04em}
+.fb-ctrl{background:rgba(255,255,255,0.06);border:1px solid var(--border2);color:var(--t1);border-radius:var(--rad-sm);padding:6px 10px;font-size:12px;outline:none;min-width:130px}
+.fb-ctrl:focus{border-color:var(--b)}
+.fb-ctrl option{background:#1e293b}
+.fb-search{min-width:140px}
+.fb-reset{background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.3);color:var(--r);border-radius:var(--rad-sm);padding:6px 12px;font-size:12px;cursor:pointer;align-self:flex-end;font-weight:600}
+.fb-reset:hover{background:rgba(244,63,94,0.22)}
+.fb-count{margin-left:auto;font-size:12px;color:var(--t3);align-self:flex-end;white-space:nowrap}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:14px 16px}
+.kpi-label{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.kpi-val{font-size:28px;font-weight:800;line-height:1}
+.kpi-sub{font-size:11px;color:var(--t3);margin-top:5px}
+
+/* Cards */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:16px}
+.card-title{font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+
+/* Rank bars */
+.rank-bar{margin-bottom:12px}
+.rb-head{display:flex;justify-content:space-between;margin-bottom:4px}
+.rb-label{font-size:12px;color:var(--t1);font-weight:600}
+.rb-rank{font-size:11px;color:var(--t3)}
+.rb-track{background:var(--bg2);border-radius:4px;height:8px;position:relative;overflow:hidden}
+.rb-fill{height:100%;border-radius:4px;transition:.3s}
+.rb-avg{position:absolute;top:-2px;width:2px;height:12px;background:rgba(255,255,255,.45);border-radius:1px}
+.rb-score{font-size:11px;color:var(--t2);margin-top:3px}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;margin-left:6px}
+.badge-gold{background:rgba(251,191,36,.2);color:var(--gold)}
+.badge-blue{background:rgba(59,130,246,.2);color:var(--b)}
+.badge-gray{background:rgba(255,255,255,.08);color:var(--t3)}
+
+/* Summary table */
+.sum-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.sum-tbl th{color:var(--t3);text-align:left;padding:5px 7px;border-bottom:1px solid var(--border);font-weight:600;font-size:11px}
+.sum-tbl td{padding:6px 7px;border-bottom:1px solid var(--border)}
+.sum-tbl tr:last-child td{border-bottom:none;font-weight:700}
+.sum-tbl .hl{color:var(--r)}
+
+/* Ranked list */
+.ranked-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);margin-bottom:16px}
+.ranked-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ranked-header-title{font-size:13px;font-weight:700;color:var(--t1);margin-right:4px}
+.tab-btn{padding:4px 11px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--t2)}
+.tab-btn.active{background:var(--r);color:#fff;border-color:var(--r)}
+.ranked-tbl-wrap{overflow-x:auto;padding:0 16px 12px;max-height:420px;overflow-y:auto}
+
+/* 🔑 RANK MODE: full-screen table */
+.ranked-tbl-wrap.rank-mode{max-height:600px}
+
+table.ranked{width:100%;border-collapse:collapse;font-size:12px}
+table.ranked th{color:var(--t3);text-align:left;padding:7px 6px;border-bottom:1px solid var(--border);font-size:11px;white-space:nowrap;position:sticky;top:0;background:var(--card);z-index:1}
+table.ranked th.sortable-col{cursor:pointer;user-select:none}
+table.ranked th.sortable-col:hover{color:var(--t1)}
+table.ranked th.sort-active{color:var(--gold)}
+table.ranked td{padding:6px 6px;border-bottom:1px solid var(--border)}
+table.ranked tr.me td{background:rgba(251,191,36,.1);font-weight:700}
+table.ranked tr.me td:first-child{color:var(--gold)}
+table.ranked tr:hover td{background:rgba(59,130,246,.07)}
+.note-box{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);border-radius:var(--rad);padding:14px 16px;font-size:12px;color:var(--t2);line-height:1.7}
+
+/* Room/School comparison panel */
+.cmp-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);margin-bottom:16px}
+.cmp-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cmp-title{font-size:13px;font-weight:700;color:var(--t1)}
+.cmp-body{padding:14px 16px}
+.cmp-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.cmp-stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rad-sm);padding:10px 12px;text-align:center}
+.cmp-stat .cs-val{font-size:20px;font-weight:700;color:var(--gold)}
+.cmp-stat .cs-lbl{font-size:10px;color:var(--t3);margin-top:3px}
+.cmp-chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* Score cell colors */
+.sc-hi{color:#10b981;font-weight:600}
+.sc-mid{color:#f59e0b;font-weight:600}
+.sc-lo{color:#f43f5e}
+.rank-no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:11px;font-weight:700}
+.rn-gold{background:var(--gold);color:#000}
+.rn-silver{background:#94a3b8;color:#000}
+.rn-bronze{background:#cd7f32;color:#fff}
+.rn-top{background:rgba(251,191,36,.15);color:var(--gold)}
+.rn-norm{background:rgba(255,255,255,.06);color:var(--t3)}
+
+@media print{
+  .sidebar,.filter-bar,.print-btn,.add-row-btn,.csv-btn{display:none!important}
+  .layout{display:block;height:auto}
+  .main{padding:10px;overflow:visible}
+  body{background:#fff;color:#111}
+  .card,.kpi,.ranked-wrap,.cmp-panel{border-color:#ddd;background:#fff}
+  .kpi-val,.sbd-badge,.card-title{color:#111}
+}
+
+/* ===== MOBILE / TABLET ===== */
+@media (max-width: 860px){
+  .layout{flex-direction:column;height:auto;min-height:100vh;overflow:visible}
+  body{overflow-x:hidden;overflow-y:auto}
+
+  .sidebar{width:100%;min-width:0;border-right:none;border-bottom:1px solid var(--border);max-height:none}
+  .sb-panel{padding:10px 12px}
+  .tbl-wrap{max-height:220px;overflow-y:auto}
+
+  .main{flex:1;padding:12px;overflow:visible;overflow-x:hidden;min-width:0}
+
+  .hdr{flex-direction:column;align-items:flex-start;gap:8px}
+  .hdr-left h1{font-size:15px}
+  .sbd-badge{font-size:18px;padding:4px 12px}
+  .print-btn{align-self:stretch;text-align:center}
+
+  .filter-bar{padding:8px 10px;gap:6px}
+  .fb-group{flex:1 1 calc(50% - 6px);min-width:0}
+  .fb-ctrl,.fb-search{width:100%;min-width:0}
+  .fb-count{margin-left:0;flex:1 1 100%;text-align:right}
+  .fb-reset{flex:1 1 100%}
+
+  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+  .kpi{padding:10px 12px}
+  .kpi-val{font-size:22px}
+
+  .g2,.g3{grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+  .card{padding:12px;overflow-x:auto}
+  .cmp-chart-row{grid-template-columns:1fr;gap:10px}
+  .cmp-stats-grid{grid-template-columns:repeat(2,1fr)}
+
+  .ranked-header{padding:10px 12px}
+  .ranked-tbl-wrap{padding:0 10px 10px;max-height:380px}
+  .ranked-tbl-wrap.rank-mode{max-height:480px}
+  table.ranked{font-size:11px}
+  table.ranked th,table.ranked td{padding:5px 4px}
+
+  /* allow charts/canvases to shrink correctly */
+  .card canvas{max-width:100%!important;height:auto!important}
+}
+
+@media (max-width: 420px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .kpi-val{font-size:20px}
+  .sbd-badge{font-size:16px}
+  .fb-group{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <h2>🔎 SBD mục tiêu</h2>
+    <p>THCS Vũ Duệ — Tuyển sinh lớp 6, 2026-2027</p>
+  </div>
+  <div class="sb-panel" id="panel-sbd">
+    <div class="cfg-row"><label>Nhập SBD muốn so sánh thông tin</label><input id="cfgSBD" value="26161" placeholder="VD: 26161"></div>
+    <button class="apply-btn" onclick="applyAll()">✓ Tìm / Áp dụng</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hdr-left">
+      <h1 id="mainTitle">Tuyển sinh vào lớp 6 THCS Vũ Duệ năm học 2026-2027</h1>
+      <div class="sbd-badge" id="mainSBD">SBD 26161</div>
+      <div class="hdr-meta" id="mainMeta"></div>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨 In / Lưu PDF</button>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <div class="fb-group">
+      <span class="fb-label">🔍 Tìm kiếm</span>
+      <input class="fb-ctrl fb-search" id="searchBox" placeholder="Tên hoặc SBD..." oninput="onFilterChange()">
+    </div>
+    <div class="fb-group">
+      <span class="fb-label">🏫 Trường</span>
+      <select class="fb-ctrl" id="filterTruong" onchange="onFilterChange()">
+        <option value="">Tất cả trường</option>
+      </select>
+    </div>
+    <div class="fb-group">
+      <span class="fb-label">🚪 Phòng thi</span>
+      <select class="fb-ctrl" id="filterPhong" onchange="onFilterChange()">
+        <option value="">Tất cả phòng</option>
+      </select>
+    </div>
+    <div class="fb-group">
+      <span class="fb-label">📊 Sắp xếp theo</span>
+      <select class="fb-ctrl" id="sortSel" onchange="onFilterChange()">
+        <option value="total">Tổng điểm ↓ cao → thấp</option>
+        <option value="total_asc">Tổng điểm ↑ thấp → cao</option>
+        <option value="toan">Toán ↓ cao → thấp</option>
+        <option value="toan_asc">Toán ↑ thấp → cao</option>
+        <option value="tv">Tiếng Việt ↓ cao → thấp</option>
+        <option value="tv_asc">Tiếng Việt ↑ thấp → cao</option>
+        <option value="anh">Tiếng Anh ↓ cao → thấp</option>
+        <option value="anh_asc">Tiếng Anh ↑ thấp → cao</option>
+      </select>
+    </div>
+    <button class="fb-reset" onclick="resetFilters()">↺ Xóa lọc</button>
+    <span class="fb-count" id="filterCount"></span>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- Comparison panel (shown when filtering by school/room) -->
+  <div class="cmp-panel" id="cmpPanel" style="display:none">
+    <div class="cmp-header">
+      <span class="cmp-title" id="cmpTitle">So sánh theo nhóm</span>
+      <span style="font-size:11px;color:var(--t3)" id="cmpSubtitle"></span>
+    </div>
+    <div class="cmp-body">
+      <div class="cmp-stats-grid" id="cmpStats"></div>
+      <div class="cmp-chart-row">
+        <div><canvas id="cmpGroupChart" height="200"></canvas></div>
+        <div><canvas id="cmpSubjectChart" height="200"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 1: Rank bars + Compare chart -->
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Xếp hạng từng môn (toàn bộ 422 TS)</div>
+      <div id="rankBars"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">So sánh với trung bình & cao nhất</div>
+      <canvas id="cmpChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- Row 2: 3 Histograms -->
+  <div class="g3" id="histRow"></div>
+
+  <!-- Row 3: Summary table + note -->
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Bảng tóm tắt</div>
+      <table class="sum-tbl" id="sumTbl"></table>
+    </div>
+    <div class="card">
+      <div class="card-title">Ghi chú & Nhận xét</div>
+      <div id="noteBox" class="note-box" style="border:none;background:none;padding:0"></div>
+    </div>
+  </div>
+
+  <!-- Ranked list -->
+  <div class="ranked-wrap">
+    <div class="ranked-header">
+      <span class="ranked-header-title">Danh sách xếp hạng</span>
+      <button class="tab-btn active" onclick="setListTab('all',this)">Tất cả</button>
+      <button class="tab-btn" onclick="setListTab('top10',this)">Top 10</button>
+      <button class="tab-btn" onclick="setListTab('top20',this)">Top 20</button>
+      <button class="tab-btn" onclick="setListTab('near',this)">Quanh SBD</button>
+    </div>
+    <div class="ranked-tbl-wrap" id="rankedTblWrap">
+      <table class="ranked">
+        <thead>
+          <tr>
+            <th style="width:36px">#</th>
+            <th style="width:60px">SBD</th>
+            <th>Họ và tên</th>
+            <th style="width:90px">Trường TH</th>
+            <th style="width:50px">Phòng</th>
+            <th class="sortable-col" onclick="sortByCol('toan')" id="th-toan">Toán ↕</th>
+            <th class="sortable-col" onclick="sortByCol('tv')" id="th-tv">T.Việt ↕</th>
+            <th class="sortable-col" onclick="sortByCol('anh')" id="th-anh">T.Anh ↕</th>
+            <th class="sortable-col sort-active" onclick="sortByCol('total')" id="th-total">Tổng ↕</th>
+          </tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== RAW DATA (422 thí sinh) =====
+const RAW_FULL = [{"sbd": "26165", "ten": "Phạm Phúc Hưng", "gioitinh": "Nam", "truong": "Thụy Vân", "phong": 7, "toan": 9.25, "tv": 8.25, "anh": 9.25, "total": 26.75}, {"sbd": "26177", "ten": "Nguyễn Nam Khánh", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 8, "toan": 9.75, "tv": 7.75, "anh": 9.0, "total": 26.5}, {"sbd": "26228", "ten": "Nguyễn Đại Minh", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 10, "toan": 9.75, "tv": 8.5, "anh": 8.0, "total": 26.25}, {"sbd": "26340", "ten": "Vũ Minh Sơn", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 14, "toan": 9.25, "tv": 8.25, "anh": 8.75, "total": 26.25}, {"sbd": "26262", "ten": "Nguyễn Bích Ngọc", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 11, "toan": 9.0, "tv": 8.0, "anh": 9.0, "total": 26.0}, {"sbd": "26097", "ten": "Nguyễn Bình Dương", "gioitinh": "Nam", "truong": "Bản Nguyên 1", "phong": 4, "toan": 9.75, "tv": 7.0, "anh": 8.75, "total": 25.5}, {"sbd": "26126", "ten": "Nguyễn Việt Hà", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 6, "toan": 7.5, "tv": 8.5, "anh": 9.5, "total": 25.5}, {"sbd": "26062", "ten": "Ngô Linh Chi", "gioitinh": "Nữ", "truong": "Supe", "phong": 3, "toan": 8.5, "tv": 6.75, "anh": 10.0, "total": 25.25}, {"sbd": "26005", "ten": "Lại Ngọc Bảo An", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 1, "toan": 9.0, "tv": 7.75, "anh": 8.25, "total": 25.0}, {"sbd": "26095", "ten": "Đỗ Thái Dương", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 4, "toan": 8.0, "tv": 7.75, "anh": 9.25, "total": 25.0}, {"sbd": "26167", "ten": "Nguyễn Quỳnh Hương", "gioitinh": "Nữ", "truong": "Xuân Huy", "phong": 7, "toan": 7.5, "tv": 8.25, "anh": 9.25, "total": 25.0}, {"sbd": "26291", "ten": "Nguyễn Minh Oanh", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 12, "toan": 7.75, "tv": 8.25, "anh": 8.5, "total": 24.5}, {"sbd": "26366", "ten": "Trần Xuân Thịnh", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 15, "toan": 8.75, "tv": 8.0, "anh": 7.75, "total": 24.5}, {"sbd": "26358", "ten": "Đỗ Phương Thảo", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 15, "toan": 9.25, "tv": 8.5, "anh": 6.5, "total": 24.25}, {"sbd": "26216", "ten": "Nguyễn Hoàng Việt Long", "gioitinh": "Nam", "truong": "Thanh Đình", "phong": 9, "toan": 8.25, "tv": 7.0, "anh": 8.75, "total": 24.0}, {"sbd": "26352", "ten": "Triệu Tiến Thành", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 15, "toan": 9.5, "tv": 7.0, "anh": 7.5, "total": 24.0}, {"sbd": "26034", "ten": "Nguyễn Quốc Anh", "gioitinh": "Nam", "truong": "Supe", "phong": 2, "toan": 6.25, "tv": 8.0, "anh": 9.5, "total": 23.75}, {"sbd": "26054", "ten": "Bùi Bảo Châu", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 3, "toan": 6.25, "tv": 8.25, "anh": 9.25, "total": 23.75}, {"sbd": "26396", "ten": "Vũ Đức Trí", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 16, "toan": 7.75, "tv": 8.5, "anh": 7.5, "total": 23.75}, {"sbd": "26337", "ten": "Phan Linh Sơn", "gioitinh": "Nam", "truong": "Supe", "phong": 14, "toan": 7.5, "tv": 6.75, "anh": 9.25, "total": 23.5}, {"sbd": "26354", "ten": "Lê Danh Thái", "gioitinh": "Nam", "truong": "Supe", "phong": 15, "toan": 6.5, "tv": 8.0, "anh": 9.0, "total": 23.5}, {"sbd": "26086", "ten": "Lại Trần Chí Dũng", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 4, "toan": 8.75, "tv": 7.0, "anh": 7.5, "total": 23.25}, {"sbd": "26131", "ten": "Bùi Kim Hân", "gioitinh": "Nữ", "truong": "Tứ Xã 1", "phong": 6, "toan": 6.5, "tv": 8.25, "anh": 8.5, "total": 23.25}, {"sbd": "26138", "ten": "Nguyễn Mạnh Hiếu", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 6, "toan": 9.5, "tv": 7.25, "anh": 6.5, "total": 23.25}, {"sbd": "26163", "ten": "Nguyễn Gia Hưng", "gioitinh": "Nam", "truong": "Supe", "phong": 7, "toan": 5.5, "tv": 8.5, "anh": 9.25, "total": 23.25}, {"sbd": "26206", "ten": "Nguyễn Hà Linh", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 9, "toan": 5.0, "tv": 8.75, "anh": 9.5, "total": 23.25}, {"sbd": "26251", "ten": "Luyện Thị Kim Ngân", "gioitinh": "Nữ", "truong": "Vĩnh Lại", "phong": 11, "toan": 7.0, "tv": 8.25, "anh": 8.0, "total": 23.25}, {"sbd": "26296", "ten": "Bùi Tuấn Phong", "gioitinh": "Nam", "truong": "Supe", "phong": 12, "toan": 9.75, "tv": 7.5, "anh": 6.0, "total": 23.25}, {"sbd": "26304", "ten": "Nguyễn Lê Phúc", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 13, "toan": 5.75, "tv": 7.75, "anh": 9.75, "total": 23.25}, {"sbd": "26023", "ten": "Nguyễn Hải Anh", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 1, "toan": 7.75, "tv": 6.5, "anh": 8.75, "total": 23.0}, {"sbd": "26113", "ten": "Đỗ Trần Minh Đức", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 5, "toan": 8.25, "tv": 7.25, "anh": 7.5, "total": 23.0}, {"sbd": "26305", "ten": "Tống Xuân Phúc", "gioitinh": "Nam", "truong": "Supe", "phong": 13, "toan": 7.5, "tv": 7.0, "anh": 8.5, "total": 23.0}, {"sbd": "26320", "ten": "Vũ Minh Quang", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 13, "toan": 6.75, "tv": 6.75, "anh": 9.5, "total": 23.0}, {"sbd": "26381", "ten": "Nguyễn Mai Trang", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 16, "toan": 5.0, "tv": 8.0, "anh": 10.0, "total": 23.0}, {"sbd": "26384", "ten": "Nguyễn Thu Trang", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 16, "toan": 8.5, "tv": 7.25, "anh": 7.25, "total": 23.0}, {"sbd": "26024", "ten": "Nguyễn Hoàng Vy Anh", "gioitinh": "Nữ", "truong": "Supe", "phong": 1, "toan": 7.5, "tv": 7.5, "anh": 7.75, "total": 22.75}, {"sbd": "26042", "ten": "Trần Hải Anh", "gioitinh": "Nữ", "truong": "Chu Hóa", "phong": 2, "toan": 8.0, "tv": 7.75, "anh": 7.0, "total": 22.75}, {"sbd": "26079", "ten": "Nguyễn Ngọc Diệp", "gioitinh": "Nữ", "truong": "Bản Nguyên 1", "phong": 4, "toan": 8.5, "tv": 8.0, "anh": 6.25, "total": 22.75}, {"sbd": "26190", "ten": "Nguyễn Minh Khôi", "gioitinh": "Nam", "truong": "Tiên Kiên", "phong": 8, "toan": 6.25, "tv": 8.5, "anh": 8.0, "total": 22.75}, {"sbd": "26292", "ten": "Nguyễn Hoàng Phan", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 12, "toan": 8.5, "tv": 8.25, "anh": 6.0, "total": 22.75}, {"sbd": "26402", "ten": "Hoàng Anh Tuấn", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 17, "toan": 7.0, "tv": 7.75, "anh": 8.0, "total": 22.75}, {"sbd": "26041", "ten": "Trần Duy Anh", "gioitinh": "Nam", "truong": "Supe", "phong": 2, "toan": 5.75, "tv": 7.5, "anh": 9.25, "total": 22.5}, {"sbd": "26094", "ten": "Dương Dương", "gioitinh": "Nữ", "truong": "Supe", "phong": 4, "toan": 6.75, "tv": 7.75, "anh": 8.0, "total": 22.5}, {"sbd": "26277", "ten": "Dương Quang Nhật", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 12, "toan": 7.5, "tv": 7.75, "anh": 7.25, "total": 22.5}, {"sbd": "26339", "ten": "Trần Bảo Sơn", "gioitinh": "Nam", "truong": "Supe", "phong": 14, "toan": 5.5, "tv": 7.75, "anh": 9.25, "total": 22.5}, {"sbd": "26361", "ten": "Trần Phương Thảo", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 15, "toan": 9.25, "tv": 7.25, "anh": 6.0, "total": 22.5}, {"sbd": "26013", "ten": "Quách Bảo An", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 1, "toan": 6.0, "tv": 7.0, "anh": 9.25, "total": 22.25}, {"sbd": "26117", "ten": "Nguyễn Việt Đức", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 5, "toan": 6.25, "tv": 6.75, "anh": 9.25, "total": 22.25}, {"sbd": "26178", "ten": "Nguyễn Việt Khánh", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 8, "toan": 5.75, "tv": 7.0, "anh": 9.5, "total": 22.25}, {"sbd": "26222", "ten": "Cao Thị Phương Mai", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 9, "toan": 7.5, "tv": 8.5, "anh": 6.25, "total": 22.25}, {"sbd": "26189", "ten": "Lê Minh Khôi", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 8, "toan": 5.25, "tv": 7.5, "anh": 9.25, "total": 22.0}, {"sbd": "26217", "ten": "Nguyễn Tiến Lợi", "gioitinh": "Nam", "truong": "Xuân Huy", "phong": 9, "toan": 6.0, "tv": 7.25, "anh": 8.5, "total": 21.75}, {"sbd": "26323", "ten": "Nguyễn Hoàng Quân", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 13, "toan": 5.25, "tv": 7.25, "anh": 9.25, "total": 21.75}, {"sbd": "26344", "ten": "Trần Đức Tài", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 14, "toan": 5.25, "tv": 7.75, "anh": 8.75, "total": 21.75}, {"sbd": "26385", "ten": "Nguyễn Thùy Trang", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 16, "toan": 6.5, "tv": 8.5, "anh": 6.75, "total": 21.75}, {"sbd": "26029", "ten": "Nguyễn Nhật Anh", "gioitinh": "Nữ", "truong": "Supe", "phong": 2, "toan": 6.0, "tv": 6.0, "anh": 9.5, "total": 21.5}, {"sbd": "26091", "ten": "Trần Trung Dũng", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 4, "toan": 6.75, "tv": 6.75, "anh": 8.0, "total": 21.5}, {"sbd": "26154", "ten": "Đỗ Ngọc Huyền", "gioitinh": "Nữ", "truong": "Supe", "phong": 7, "toan": 6.5, "tv": 8.25, "anh": 6.75, "total": 21.5}, {"sbd": "26161", "ten": "Hà Trần Minh Hưng", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 7, "toan": 6.5, "tv": 7.0, "anh": 8.0, "total": 21.5}, {"sbd": "26267", "ten": "Phan Minh Ngọc", "gioitinh": "Nữ", "truong": "Bản Nguyên 1", "phong": 11, "toan": 5.5, "tv": 7.5, "anh": 8.5, "total": 21.5}, {"sbd": "26374", "ten": "Nguyễn Mạnh Tiến", "gioitinh": "Nam", "truong": "Supe", "phong": 15, "toan": 5.5, "tv": 7.25, "anh": 8.75, "total": 21.5}, {"sbd": "26021", "ten": "Nguyễn Duy Anh", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 1, "toan": 8.5, "tv": 7.25, "anh": 5.5, "total": 21.25}, {"sbd": "26077", "ten": "Bùi Ngọc Diệp", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 4, "toan": 6.0, "tv": 8.0, "anh": 7.25, "total": 21.25}, {"sbd": "26173", "ten": "Nguyễn Minh Khang", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 7, "toan": 6.25, "tv": 6.5, "anh": 8.5, "total": 21.25}, {"sbd": "26176", "ten": "Hoàng Bảo Khánh", "gioitinh": "Nam", "truong": "Tứ Xã 2", "phong": 8, "toan": 6.25, "tv": 7.5, "anh": 7.5, "total": 21.25}, {"sbd": "26204", "ten": "Nguyễn Gia Linh", "gioitinh": "Nữ", "truong": "Supe", "phong": 9, "toan": 5.0, "tv": 8.75, "anh": 7.5, "total": 21.25}, {"sbd": "26214", "ten": "Triệu Phạm Phương Linh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 9, "toan": 9.5, "tv": 6.5, "anh": 5.25, "total": 21.25}, {"sbd": "26273", "ten": "Nguyễn Khôi Nguyên", "gioitinh": "Nam", "truong": "Phùng Nguyên 1", "phong": 11, "toan": 6.5, "tv": 8.25, "anh": 6.5, "total": 21.25}, {"sbd": "26388", "ten": "Trần Minh Trang", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 16, "toan": 6.0, "tv": 7.75, "anh": 7.5, "total": 21.25}, {"sbd": "26404", "ten": "Nguyễn Minh Tuấn", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 17, "toan": 6.25, "tv": 8.25, "anh": 6.75, "total": 21.25}, {"sbd": "26411", "ten": "Hán Ngọc Thanh Vân", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 17, "toan": 8.75, "tv": 7.5, "anh": 5.0, "total": 21.25}, {"sbd": "26414", "ten": "Nguyễn Quang Vinh", "gioitinh": "Nam", "truong": "Phùng Nguyên 1", "phong": 17, "toan": 7.0, "tv": 7.75, "anh": 6.5, "total": 21.25}, {"sbd": "26073", "ten": "Trần Quỳnh Chi", "gioitinh": "Nữ", "truong": "Tiên Kiên", "phong": 3, "toan": 4.5, "tv": 7.5, "anh": 9.0, "total": 21.0}, {"sbd": "26123", "ten": "Lê Hana", "gioitinh": "Nữ", "truong": "Thống Nhất", "phong": 5, "toan": 6.5, "tv": 7.25, "anh": 7.25, "total": 21.0}, {"sbd": "26159", "ten": "Nguyễn Bùi Huy Hùng", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 7, "toan": 4.0, "tv": 8.5, "anh": 8.5, "total": 21.0}, {"sbd": "26233", "ten": "Nguyễn Trần Huyền My", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 10, "toan": 5.0, "tv": 8.25, "anh": 7.75, "total": 21.0}, {"sbd": "26300", "ten": "Nguyễn Đức Phong", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 12, "toan": 6.5, "tv": 6.25, "anh": 8.25, "total": 21.0}, {"sbd": "26342", "ten": "Nguyễn Minh Tài", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 14, "toan": 7.0, "tv": 8.0, "anh": 6.0, "total": 21.0}, {"sbd": "26350", "ten": "Dương Chí Thành", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 14, "toan": 6.5, "tv": 6.75, "anh": 7.75, "total": 21.0}, {"sbd": "26363", "ten": "Nguyễn Duy Thắng", "gioitinh": "Nam", "truong": "Phùng Nguyên 1", "phong": 15, "toan": 7.5, "tv": 8.5, "anh": 5.0, "total": 21.0}, {"sbd": "26370", "ten": "Nguyễn Thị Minh Thương", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 15, "toan": 6.75, "tv": 6.75, "anh": 7.5, "total": 21.0}, {"sbd": "26008", "ten": "Nguyễn Hoàng Gia An", "gioitinh": "Nam", "truong": "La Phù", "phong": 1, "toan": 6.25, "tv": 6.0, "anh": 8.5, "total": 20.75}, {"sbd": "26015", "ten": "Cao Tú Anh", "gioitinh": "Nữ", "truong": "Supe", "phong": 1, "toan": 8.25, "tv": 7.0, "anh": 5.5, "total": 20.75}, {"sbd": "26186", "ten": "Nguyễn Duy Khoa", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 8, "toan": 7.25, "tv": 7.25, "anh": 6.25, "total": 20.75}, {"sbd": "26207", "ten": "Nguyễn Khánh Linh", "gioitinh": "Nữ", "truong": "Vĩnh Lại", "phong": 9, "toan": 3.25, "tv": 8.0, "anh": 9.5, "total": 20.75}, {"sbd": "26230", "ten": "Phùng Quang Minh", "gioitinh": "Nam", "truong": "Supe", "phong": 10, "toan": 5.5, "tv": 8.0, "anh": 7.25, "total": 20.75}, {"sbd": "26246", "ten": "Phạm Hải Nam", "gioitinh": "Nam", "truong": "Supe", "phong": 10, "toan": 5.75, "tv": 7.75, "anh": 7.25, "total": 20.75}, {"sbd": "26403", "ten": "Nguyễn Lương Minh Tuấn", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 17, "toan": 7.0, "tv": 7.25, "anh": 6.5, "total": 20.75}, {"sbd": "26016", "ten": "Đỗ Tú Anh", "gioitinh": "Nữ", "truong": "Supe", "phong": 1, "toan": 5.0, "tv": 7.25, "anh": 8.25, "total": 20.5}, {"sbd": "26061", "ten": "Kiều Quỳnh Chi", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 3, "toan": 7.5, "tv": 6.0, "anh": 7.0, "total": 20.5}, {"sbd": "26084", "ten": "Trần Hữu Duy", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 4, "toan": 5.75, "tv": 6.25, "anh": 8.5, "total": 20.5}, {"sbd": "26200", "ten": "Nguyễn Tùng Lâm", "gioitinh": "Nam", "truong": "Tiên Kiên", "phong": 8, "toan": 5.0, "tv": 7.75, "anh": 7.75, "total": 20.5}, {"sbd": "26211", "ten": "Phạm Nhật Linh", "gioitinh": "Nữ", "truong": "Supe", "phong": 9, "toan": 8.25, "tv": 7.5, "anh": 4.75, "total": 20.5}, {"sbd": "26212", "ten": "Triệu Khánh Linh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 9, "toan": 7.5, "tv": 7.0, "anh": 6.0, "total": 20.5}, {"sbd": "26226", "ten": "Hứa Ngọc Minh", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 10, "toan": 6.0, "tv": 7.0, "anh": 7.5, "total": 20.5}, {"sbd": "26259", "ten": "Hứa Minh Ngọc", "gioitinh": "Nữ", "truong": "Chu Hóa", "phong": 11, "toan": 3.25, "tv": 8.5, "anh": 8.75, "total": 20.5}, {"sbd": "26281", "ten": "Hà Nguyễn Thảo Nhi", "gioitinh": "Nữ", "truong": "Chu Hóa", "phong": 12, "toan": 5.25, "tv": 8.0, "anh": 7.25, "total": 20.5}, {"sbd": "26421", "ten": "Nguyễn Trần Hoàng Yến", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 17, "toan": 5.75, "tv": 8.5, "anh": 6.25, "total": 20.5}, {"sbd": "26014", "ten": "Bùi Trần Vân Anh", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 1, "toan": 7.5, "tv": 6.75, "anh": 6.0, "total": 20.25}, {"sbd": "26289", "ten": "Bùi Phương Nhung", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 12, "toan": 5.5, "tv": 7.25, "anh": 7.5, "total": 20.25}, {"sbd": "26309", "ten": "Nguyễn Hà Phương", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 13, "toan": 7.0, "tv": 8.25, "anh": 5.0, "total": 20.25}, {"sbd": "26314", "ten": "Trần Diễm Phương", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 13, "toan": 4.5, "tv": 7.5, "anh": 8.25, "total": 20.25}, {"sbd": "26355", "ten": "Nguyễn Minh Thái", "gioitinh": "Nam", "truong": "Bản Nguyên 2", "phong": 15, "toan": 4.0, "tv": 8.0, "anh": 8.25, "total": 20.25}, {"sbd": "26379", "ten": "Nguyễn Huyền Trang", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 16, "toan": 5.25, "tv": 7.5, "anh": 7.5, "total": 20.25}, {"sbd": "26392", "ten": "Triệu Thị Bảo Trâm", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 16, "toan": 3.25, "tv": 8.5, "anh": 8.5, "total": 20.25}, {"sbd": "26038", "ten": "Phùng Quang Anh", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 2, "toan": 5.0, "tv": 7.5, "anh": 7.5, "total": 20.0}, {"sbd": "26040", "ten": "Tạ Phương Anh", "gioitinh": "Nữ", "truong": "Tiên Kiên", "phong": 2, "toan": 4.5, "tv": 7.0, "anh": 8.5, "total": 20.0}, {"sbd": "26067", "ten": "Nguyễn Quỳnh Chi", "gioitinh": "Nữ", "truong": "Supe", "phong": 3, "toan": 5.25, "tv": 8.0, "anh": 6.75, "total": 20.0}, {"sbd": "26087", "ten": "Nguyễn Mạnh Dũng", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 4, "toan": 8.25, "tv": 7.25, "anh": 4.5, "total": 20.0}, {"sbd": "26129", "ten": "Trần Thúy Hạnh", "gioitinh": "Nữ", "truong": "Supe", "phong": 6, "toan": 8.75, "tv": 7.0, "anh": 4.25, "total": 20.0}, {"sbd": "26136", "ten": "Nguyễn Lê Thu Hiền", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 6, "toan": 8.0, "tv": 7.0, "anh": 5.0, "total": 20.0}, {"sbd": "26203", "ten": "Hà Linh", "gioitinh": "Nữ", "truong": "Chu Hóa", "phong": 9, "toan": 8.25, "tv": 7.0, "anh": 4.75, "total": 20.0}, {"sbd": "26237", "ten": "La An Nam", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 10, "toan": 4.75, "tv": 6.25, "anh": 9.0, "total": 20.0}, {"sbd": "26245", "ten": "Nguyễn Nhật Nam", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 10, "toan": 6.25, "tv": 8.5, "anh": 5.25, "total": 20.0}, {"sbd": "26010", "ten": "Nguyễn Thảo An", "gioitinh": "Nữ", "truong": "Supe", "phong": 1, "toan": 2.5, "tv": 7.75, "anh": 9.5, "total": 19.75}, {"sbd": "26075", "ten": "Vũ Thảo Chi", "gioitinh": "Nữ", "truong": "Thụy Vân", "phong": 3, "toan": 4.0, "tv": 8.5, "anh": 7.25, "total": 19.75}, {"sbd": "26269", "ten": "Trần Bảo Ngọc", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 11, "toan": 7.0, "tv": 7.25, "anh": 5.5, "total": 19.75}, {"sbd": "26357", "ten": "Bùi Ngọc Phương Thảo", "gioitinh": "Nữ", "truong": "Vĩnh Lại", "phong": 15, "toan": 6.75, "tv": 8.0, "anh": 5.0, "total": 19.75}, {"sbd": "26393", "ten": "Nguyễn Đức Trí", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 16, "toan": 6.5, "tv": 7.25, "anh": 6.0, "total": 19.75}, {"sbd": "26409", "ten": "Vũ Mỹ Uyên", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 17, "toan": 7.0, "tv": 8.0, "anh": 4.75, "total": 19.75}, {"sbd": "26028", "ten": "Nguyễn Ngọc Minh Anh", "gioitinh": "Nữ", "truong": "Supe", "phong": 2, "toan": 5.5, "tv": 7.75, "anh": 6.25, "total": 19.5}, {"sbd": "26069", "ten": "Nguyễn Quỳnh Chi", "gioitinh": "Nữ", "truong": "Xuân Huy", "phong": 3, "toan": 5.0, "tv": 6.5, "anh": 8.0, "total": 19.5}, {"sbd": "26072", "ten": "Thạch Phương Chi", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 3, "toan": 5.0, "tv": 7.75, "anh": 6.75, "total": 19.5}, {"sbd": "26112", "ten": "Đỗ Minh Đức", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 5, "toan": 6.25, "tv": 7.0, "anh": 6.25, "total": 19.5}, {"sbd": "26132", "ten": "Nguyễn Gia Hân", "gioitinh": "Nữ", "truong": "Thanh Đình", "phong": 6, "toan": 2.75, "tv": 8.0, "anh": 8.75, "total": 19.5}, {"sbd": "26218", "ten": "Bùi Khánh Ly", "gioitinh": "Nữ", "truong": "Thanh Đình", "phong": 9, "toan": 6.25, "tv": 8.5, "anh": 4.75, "total": 19.5}, {"sbd": "26231", "ten": "Trần Xuân Minh", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 10, "toan": 5.0, "tv": 6.0, "anh": 8.5, "total": 19.5}, {"sbd": "26297", "ten": "Hoàng Thanh Phong", "gioitinh": "Nam", "truong": "Supe", "phong": 12, "toan": 6.25, "tv": 6.0, "anh": 7.25, "total": 19.5}, {"sbd": "26071", "ten": "Phùng Khánh Chi", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 3, "toan": 6.25, "tv": 8.5, "anh": 4.5, "total": 19.25}, {"sbd": "26092", "ten": "Bùi Đông Dương", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 4, "toan": 6.75, "tv": 6.75, "anh": 5.75, "total": 19.25}, {"sbd": "26103", "ten": "Đinh Tiến Đạt", "gioitinh": "Nam", "truong": "Thụy Vân", "phong": 5, "toan": 8.5, "tv": 5.5, "anh": 5.25, "total": 19.25}, {"sbd": "26180", "ten": "Quốc Long Khánh", "gioitinh": "Nam", "truong": "Supe", "phong": 8, "toan": 4.0, "tv": 7.5, "anh": 7.75, "total": 19.25}, {"sbd": "26181", "ten": "Trần Nam Khánh", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 8, "toan": 4.0, "tv": 7.75, "anh": 7.5, "total": 19.25}, {"sbd": "26183", "ten": "Đặng Đăng Khoa", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 8, "toan": 7.0, "tv": 6.5, "anh": 5.75, "total": 19.25}, {"sbd": "26187", "ten": "Phạm Đăng Khoa", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 8, "toan": 6.5, "tv": 6.0, "anh": 6.75, "total": 19.25}, {"sbd": "26249", "ten": "Phạm Thanh Nga", "gioitinh": "Nữ", "truong": "Vĩnh Lại", "phong": 10, "toan": 5.75, "tv": 8.0, "anh": 5.5, "total": 19.25}, {"sbd": "26257", "ten": "Nguyễn Nhật Nghĩa", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 11, "toan": 6.5, "tv": 7.75, "anh": 5.0, "total": 19.25}, {"sbd": "26271", "ten": "Hoàng Thảo Nguyên", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 11, "toan": 4.25, "tv": 7.5, "anh": 7.5, "total": 19.25}, {"sbd": "26288", "ten": "Triệu Yến Nhi", "gioitinh": "Nữ", "truong": "Supe", "phong": 12, "toan": 3.5, "tv": 8.0, "anh": 7.75, "total": 19.25}, {"sbd": "26332", "ten": "Lưu Khánh Quỳnh", "gioitinh": "Nữ", "truong": "Tứ Xã 2", "phong": 14, "toan": 3.5, "tv": 8.0, "anh": 7.75, "total": 19.25}, {"sbd": "26348", "ten": "Trần Nhật Công Tâm", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 14, "toan": 7.5, "tv": 6.5, "anh": 5.25, "total": 19.25}, {"sbd": "26380", "ten": "Nguyễn Huyền Trang", "gioitinh": "Nữ", "truong": "Tứ Xã 1", "phong": 16, "toan": 5.0, "tv": 7.0, "anh": 7.25, "total": 19.25}, {"sbd": "26417", "ten": "Hà Ngọc Lan Vy", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 17, "toan": 4.0, "tv": 7.5, "anh": 7.75, "total": 19.25}, {"sbd": "26003", "ten": "Đào Ngọc Tâm An", "gioitinh": "Nữ", "truong": "Hy Cương", "phong": 1, "toan": 8.0, "tv": 7.0, "anh": 4.0, "total": 19.0}, {"sbd": "26019", "ten": "Mai Quỳnh Anh", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 1, "toan": 5.0, "tv": 7.25, "anh": 6.75, "total": 19.0}, {"sbd": "26053", "ten": "Triệu Thị Ngọc Bích", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 3, "toan": 4.0, "tv": 7.75, "anh": 7.25, "total": 19.0}, {"sbd": "26141", "ten": "Bùi Huy Hoàng", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 6, "toan": 5.25, "tv": 7.0, "anh": 6.75, "total": 19.0}, {"sbd": "26188", "ten": "Vũ Minh Khoa", "gioitinh": "Nam", "truong": "Văn Chương", "phong": 8, "toan": 5.75, "tv": 6.0, "anh": 7.25, "total": 19.0}, {"sbd": "26232", "ten": "Lê Thị Hà My", "gioitinh": "Nữ", "truong": "Thanh Đình", "phong": 10, "toan": 7.5, "tv": 7.25, "anh": 4.25, "total": 19.0}, {"sbd": "26371", "ten": "Nguyễn Đức Thượng", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 15, "toan": 5.25, "tv": 7.25, "anh": 6.5, "total": 19.0}, {"sbd": "26410", "ten": "Nguyễn Kiến Văn", "gioitinh": "Nam", "truong": "Văn Miếu 1", "phong": 17, "toan": 6.0, "tv": 7.0, "anh": 6.0, "total": 19.0}, {"sbd": "26059", "ten": "Trần Minh Châu", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 3, "toan": 3.75, "tv": 7.75, "anh": 7.25, "total": 18.75}, {"sbd": "26152", "ten": "Phan Gia Huy", "gioitinh": "Nam", "truong": "Bản Nguyên 1", "phong": 7, "toan": 6.0, "tv": 7.0, "anh": 5.75, "total": 18.75}, {"sbd": "26160", "ten": "Bùi Tuấn Hưng", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 7, "toan": 4.5, "tv": 6.25, "anh": 8.0, "total": 18.75}, {"sbd": "26194", "ten": "Nguyễn Ngọc Lan", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 8, "toan": 6.5, "tv": 7.5, "anh": 4.75, "total": 18.75}, {"sbd": "26197", "ten": "Lê Tùng Lâm", "gioitinh": "Nam", "truong": "Bản Nguyên 2", "phong": 8, "toan": 6.25, "tv": 6.0, "anh": 6.5, "total": 18.75}, {"sbd": "26328", "ten": "Nguyễn Bảo Quyên", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 14, "toan": 3.5, "tv": 8.0, "anh": 7.25, "total": 18.75}, {"sbd": "26372", "ten": "Phạm Cát Tiên", "gioitinh": "Nữ", "truong": "Supe", "phong": 15, "toan": 5.25, "tv": 6.0, "anh": 7.5, "total": 18.75}, {"sbd": "26007", "ten": "Nguyễn Hà An", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 1, "toan": 3.75, "tv": 6.5, "anh": 8.25, "total": 18.5}, {"sbd": "26030", "ten": "Nguyễn Nhật Lâm Anh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 2, "toan": 6.25, "tv": 7.0, "anh": 5.25, "total": 18.5}, {"sbd": "26033", "ten": "Nguyễn Quang Anh", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 2, "toan": 7.75, "tv": 6.5, "anh": 4.25, "total": 18.5}, {"sbd": "26036", "ten": "Nguyễn Việt Anh", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 2, "toan": 4.25, "tv": 7.5, "anh": 6.75, "total": 18.5}, {"sbd": "26063", "ten": "Ngô Quỳnh Chi", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 3, "toan": 4.5, "tv": 7.75, "anh": 6.25, "total": 18.5}, {"sbd": "26137", "ten": "Nguyễn Thu Hiền", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 6, "toan": 7.5, "tv": 6.5, "anh": 4.5, "total": 18.5}, {"sbd": "26407", "ten": "Lê Bảo Uyên", "gioitinh": "Nữ", "truong": "Phùng Nguyên 1", "phong": 17, "toan": 4.25, "tv": 7.5, "anh": 6.75, "total": 18.5}, {"sbd": "26419", "ten": "Nguyễn Tường Vy", "gioitinh": "Nữ", "truong": "Bản Nguyên 1", "phong": 17, "toan": 3.5, "tv": 7.5, "anh": 7.5, "total": 18.5}, {"sbd": "26022", "ten": "Nguyễn Đức Anh", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 1, "toan": 7.25, "tv": 7.5, "anh": 3.5, "total": 18.25}, {"sbd": "26098", "ten": "Nguyễn Thùy Dương", "gioitinh": "Nữ", "truong": "Phùng Nguyên 1", "phong": 4, "toan": 3.5, "tv": 7.75, "anh": 7.0, "total": 18.25}, {"sbd": "26143", "ten": "Nguyễn Huy Hoàng", "gioitinh": "Nam", "truong": "Supe", "phong": 6, "toan": 5.0, "tv": 7.75, "anh": 5.5, "total": 18.25}, {"sbd": "26191", "ten": "Nguyễn Trí Kiên", "gioitinh": "Nam", "truong": "Tiên Kiên", "phong": 8, "toan": 4.0, "tv": 7.0, "anh": 7.25, "total": 18.25}, {"sbd": "26219", "ten": "Nguyễn Khánh Ly", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 9, "toan": 6.25, "tv": 7.5, "anh": 4.5, "total": 18.25}, {"sbd": "26270", "ten": "Đào Lê Phong Nguyên", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 11, "toan": 8.0, "tv": 6.25, "anh": 4.0, "total": 18.25}, {"sbd": "26282", "ten": "Lê Ngọc Nhi", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 12, "toan": 4.0, "tv": 8.0, "anh": 6.25, "total": 18.25}, {"sbd": "26315", "ten": "Trần Nhã Phương", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 13, "toan": 5.25, "tv": 7.0, "anh": 6.0, "total": 18.25}, {"sbd": "26398", "ten": "Nguyễn Quốc Trung", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 16, "toan": 5.25, "tv": 7.5, "anh": 5.5, "total": 18.25}, {"sbd": "26031", "ten": "Nguyễn Phương Anh", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 2, "toan": 5.5, "tv": 6.75, "anh": 5.75, "total": 18.0}, {"sbd": "26052", "ten": "Trần Ngọc Bích", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 3, "toan": 4.0, "tv": 7.75, "anh": 6.25, "total": 18.0}, {"sbd": "26104", "ten": "Đỗ Tuấn Đạt", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 5, "toan": 6.25, "tv": 7.0, "anh": 4.75, "total": 18.0}, {"sbd": "26220", "ten": "Phan Trúc Ly", "gioitinh": "Nữ", "truong": "Thu Cúc 1", "phong": 9, "toan": 4.5, "tv": 7.5, "anh": 6.0, "total": 18.0}, {"sbd": "26221", "ten": "Triệu Mỹ Ly", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 9, "toan": 3.25, "tv": 6.0, "anh": 8.75, "total": 18.0}, {"sbd": "26263", "ten": "Nguyễn Bích Ngọc", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 11, "toan": 5.0, "tv": 7.25, "anh": 5.75, "total": 18.0}, {"sbd": "26301", "ten": "Nguyễn Đức Phú", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 13, "toan": 4.5, "tv": 7.75, "anh": 5.75, "total": 18.0}, {"sbd": "26307", "ten": "Hà Tuấn Phương", "gioitinh": "Nam", "truong": "Supe", "phong": 13, "toan": 3.0, "tv": 6.0, "anh": 9.0, "total": 18.0}, {"sbd": "26346", "ten": "Lê Thị Minh Tâm", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 14, "toan": 5.75, "tv": 6.5, "anh": 5.75, "total": 18.0}, {"sbd": "26070", "ten": "Nguyễn Thùy Chi", "gioitinh": "Nữ", "truong": "Supe", "phong": 3, "toan": 4.25, "tv": 7.25, "anh": 6.25, "total": 17.75}, {"sbd": "26085", "ten": "Hà Mạnh Dũng", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 4, "toan": 4.25, "tv": 6.0, "anh": 7.5, "total": 17.75}, {"sbd": "26124", "ten": "Nguyễn Ngọc Hà", "gioitinh": "Nữ", "truong": "Tiên Kiên", "phong": 5, "toan": 6.25, "tv": 7.0, "anh": 4.5, "total": 17.75}, {"sbd": "26139", "ten": "Triệu Minh Hiếu", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 6, "toan": 5.75, "tv": 5.25, "anh": 6.75, "total": 17.75}, {"sbd": "26170", "ten": "Bùi Vĩnh Khang", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 7, "toan": 4.5, "tv": 7.5, "anh": 5.75, "total": 17.75}, {"sbd": "26201", "ten": "Phạm Đức Minh Lâm", "gioitinh": "Nam", "truong": "Supe", "phong": 9, "toan": 5.5, "tv": 6.75, "anh": 5.5, "total": 17.75}, {"sbd": "26274", "ten": "Nguyễn Thảo Nguyên", "gioitinh": "Nữ", "truong": "Tứ Xã 2", "phong": 11, "toan": 7.0, "tv": 7.0, "anh": 3.75, "total": 17.75}, {"sbd": "26284", "ten": "Nguyễn Thảo Nhi", "gioitinh": "Nữ", "truong": "Xuân Huy", "phong": 12, "toan": 5.25, "tv": 6.75, "anh": 5.75, "total": 17.75}, {"sbd": "26341", "ten": "Nguyễn Đức Tài", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 14, "toan": 5.0, "tv": 6.25, "anh": 6.5, "total": 17.75}, {"sbd": "26408", "ten": "Quản Thu Uyên", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 17, "toan": 3.75, "tv": 7.0, "anh": 7.0, "total": 17.75}, {"sbd": "26009", "ten": "Nguyễn Nhật An", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 1, "toan": 6.0, "tv": 6.5, "anh": 5.0, "total": 17.5}, {"sbd": "26020", "ten": "Ngô Phương Anh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 1, "toan": 4.5, "tv": 7.0, "anh": 6.0, "total": 17.5}, {"sbd": "26025", "ten": "Nguyễn Huyền Anh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 1, "toan": 6.5, "tv": 7.25, "anh": 3.75, "total": 17.5}, {"sbd": "26032", "ten": "Nguyễn Quang Anh", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 2, "toan": 5.0, "tv": 6.5, "anh": 6.0, "total": 17.5}, {"sbd": "26074", "ten": "Triệu Quỳnh Chi", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 3, "toan": 2.25, "tv": 7.0, "anh": 8.25, "total": 17.5}, {"sbd": "26239", "ten": "Ngô Hoàng Nam", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 10, "toan": 3.0, "tv": 7.75, "anh": 6.75, "total": 17.5}, {"sbd": "26375", "ten": "Nguyễn Xuân Tiến", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 16, "toan": 4.75, "tv": 7.0, "anh": 5.75, "total": 17.5}, {"sbd": "26382", "ten": "Nguyễn Phương Trang", "gioitinh": "Nữ", "truong": "Bản Nguyên 1", "phong": 16, "toan": 3.0, "tv": 7.25, "anh": 7.25, "total": 17.5}, {"sbd": "26001", "ten": "Bùi Bảo An", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 1, "toan": 6.0, "tv": 6.25, "anh": 5.0, "total": 17.25}, {"sbd": "26004", "ten": "Hoàng Thúy An", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 1, "toan": 2.75, "tv": 6.75, "anh": 7.75, "total": 17.25}, {"sbd": "26035", "ten": "Nguyễn Tuấn Anh", "gioitinh": "Nam", "truong": "Bản Nguyên 2", "phong": 2, "toan": 3.0, "tv": 7.0, "anh": 7.25, "total": 17.25}, {"sbd": "26066", "ten": "Nguyễn Quỳnh Chi", "gioitinh": "Nữ", "truong": "Supe", "phong": 3, "toan": 4.25, "tv": 7.0, "anh": 6.0, "total": 17.25}, {"sbd": "26109", "ten": "Phạm Hải Đăng", "gioitinh": "Nam", "truong": "Supe", "phong": 5, "toan": 5.5, "tv": 6.0, "anh": 5.75, "total": 17.25}, {"sbd": "26149", "ten": "Nguyễn Quang Huy", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 6, "toan": 5.5, "tv": 6.75, "anh": 5.0, "total": 17.25}, {"sbd": "26162", "ten": "Nguyễn Gia Hưng", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 7, "toan": 4.0, "tv": 6.5, "anh": 6.75, "total": 17.25}, {"sbd": "26179", "ten": "Quách Duy Khánh", "gioitinh": "Nam", "truong": "Supe", "phong": 8, "toan": 6.5, "tv": 6.0, "anh": 4.75, "total": 17.25}, {"sbd": "26224", "ten": "Nguyễn Tiến Mạnh", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 9, "toan": 5.0, "tv": 5.25, "anh": 7.0, "total": 17.25}, {"sbd": "26227", "ten": "Nguyễn Bình Minh", "gioitinh": "Nam", "truong": "Supe", "phong": 10, "toan": 2.75, "tv": 8.0, "anh": 6.5, "total": 17.25}, {"sbd": "26241", "ten": "Nguyễn Duy Nam", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 10, "toan": 3.0, "tv": 6.25, "anh": 8.0, "total": 17.25}, {"sbd": "26268", "ten": "Quách Khánh Ngọc", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 11, "toan": 4.5, "tv": 6.75, "anh": 6.0, "total": 17.25}, {"sbd": "26359", "ten": "Nguyễn Phương Thảo", "gioitinh": "Nữ", "truong": "Supe", "phong": 15, "toan": 3.0, "tv": 7.75, "anh": 6.5, "total": 17.25}, {"sbd": "26060", "ten": "Giang Khánh Chi", "gioitinh": "Nữ", "truong": "Chu Hóa", "phong": 3, "toan": 4.5, "tv": 7.5, "anh": 5.0, "total": 17.0}, {"sbd": "26099", "ten": "Võ Trần Ánh Dương", "gioitinh": "Nữ", "truong": "Hy Cương", "phong": 4, "toan": 3.0, "tv": 6.75, "anh": 7.25, "total": 17.0}, {"sbd": "26108", "ten": "Nguyễn Hải Đăng", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 5, "toan": 4.0, "tv": 8.0, "anh": 5.0, "total": 17.0}, {"sbd": "26133", "ten": "Nguyễn Ngọc Hân", "gioitinh": "Nữ", "truong": "Supe", "phong": 6, "toan": 4.25, "tv": 6.75, "anh": 6.0, "total": 17.0}, {"sbd": "26155", "ten": "Nguyễn Trần Thanh Huyền", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 7, "toan": 3.5, "tv": 7.25, "anh": 6.25, "total": 17.0}, {"sbd": "26198", "ten": "Nguyễn Thành Lâm", "gioitinh": "Nam", "truong": "Supe", "phong": 8, "toan": 4.0, "tv": 6.25, "anh": 6.75, "total": 17.0}, {"sbd": "26209", "ten": "Nguyễn Khánh Linh", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 9, "toan": 3.25, "tv": 8.25, "anh": 5.5, "total": 17.0}, {"sbd": "26275", "ten": "Hà Minh Nguyệt", "gioitinh": "Nữ", "truong": "Chu Hóa", "phong": 11, "toan": 4.75, "tv": 8.25, "anh": 4.0, "total": 17.0}, {"sbd": "26283", "ten": "Nguyễn Phương Nhi", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 12, "toan": 5.75, "tv": 6.25, "anh": 5.0, "total": 17.0}, {"sbd": "26319", "ten": "Nguyễn Nhật Quang", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 13, "toan": 3.25, "tv": 6.0, "anh": 7.75, "total": 17.0}, {"sbd": "26347", "ten": "Trần Ngọc Tâm", "gioitinh": "Nữ", "truong": "Tiên Kiên", "phong": 14, "toan": 4.75, "tv": 6.5, "anh": 5.75, "total": 17.0}, {"sbd": "26373", "ten": "Bùi Minh Tiến", "gioitinh": "Nam", "truong": "Tứ Xã 1", "phong": 15, "toan": 4.25, "tv": 6.0, "anh": 6.75, "total": 17.0}, {"sbd": "26378", "ten": "Bùi Hoài Trang", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 16, "toan": 3.5, "tv": 7.25, "anh": 6.25, "total": 17.0}, {"sbd": "26420", "ten": "Trần Tường Vy", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 17, "toan": 4.75, "tv": 7.5, "anh": 4.75, "total": 17.0}, {"sbd": "26002", "ten": "Đàm Khả An", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 1, "toan": 4.0, "tv": 6.5, "anh": 6.25, "total": 16.75}, {"sbd": "26168", "ten": "Thiều Hoài Hương", "gioitinh": "Nữ", "truong": "Hy Cương", "phong": 7, "toan": 6.75, "tv": 5.5, "anh": 4.5, "total": 16.75}, {"sbd": "26175", "ten": "Bùi Gia Khánh", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 7, "toan": 6.75, "tv": 5.0, "anh": 5.0, "total": 16.75}, {"sbd": "26195", "ten": "Lê Nguyễn Bảo Lâm", "gioitinh": "Nam", "truong": "Supe", "phong": 8, "toan": 6.75, "tv": 5.5, "anh": 4.5, "total": 16.75}, {"sbd": "26223", "ten": "Đỗ Thị Xuân Mai", "gioitinh": "Nữ", "truong": "Chu Hóa", "phong": 9, "toan": 5.0, "tv": 5.75, "anh": 6.0, "total": 16.75}, {"sbd": "26287", "ten": "Trần Yến Nhi", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 12, "toan": 3.75, "tv": 7.0, "anh": 6.0, "total": 16.75}, {"sbd": "26377", "ten": "Trần Thạch Đức Toàn", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 16, "toan": 2.5, "tv": 7.75, "anh": 6.5, "total": 16.75}, {"sbd": "26395", "ten": "Triệu Minh Trí", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 16, "toan": 4.75, "tv": 7.0, "anh": 5.0, "total": 16.75}, {"sbd": "26101", "ten": "Nguyễn Minh Đại", "gioitinh": "Nam", "truong": "Tứ Xã 1", "phong": 5, "toan": 3.5, "tv": 6.5, "anh": 6.5, "total": 16.5}, {"sbd": "26102", "ten": "Bùi Đức Đạt", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 5, "toan": 4.75, "tv": 6.0, "anh": 5.75, "total": 16.5}, {"sbd": "26146", "ten": "Châu Quang Huy", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 6, "toan": 3.25, "tv": 7.5, "anh": 5.75, "total": 16.5}, {"sbd": "26235", "ten": "Cao Thành Nam", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 10, "toan": 2.5, "tv": 7.0, "anh": 7.0, "total": 16.5}, {"sbd": "26276", "ten": "Nguyễn Nghĩa Nhân", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 12, "toan": 5.0, "tv": 8.0, "anh": 3.5, "total": 16.5}, {"sbd": "26356", "ten": "Bùi Lê Phương Thảo", "gioitinh": "Nữ", "truong": "Supe", "phong": 15, "toan": 2.5, "tv": 8.0, "anh": 6.0, "total": 16.5}, {"sbd": "26037", "ten": "Phạm Quang Anh", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 2, "toan": 3.75, "tv": 7.0, "anh": 5.5, "total": 16.25}, {"sbd": "26044", "ten": "Bùi Đức Bảo", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 2, "toan": 6.5, "tv": 5.25, "anh": 4.5, "total": 16.25}, {"sbd": "26110", "ten": "Nguyễn Bảo Ánh Đông", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 5, "toan": 4.0, "tv": 6.0, "anh": 6.25, "total": 16.25}, {"sbd": "26171", "ten": "Dương Nguyên Khang", "gioitinh": "Nam", "truong": "Phú Lãm", "phong": 7, "toan": 3.0, "tv": 5.5, "anh": 7.75, "total": 16.25}, {"sbd": "26193", "ten": "Trần Anh Kiệt", "gioitinh": "Nam", "truong": "Tứ Xã 1", "phong": 8, "toan": 2.75, "tv": 7.25, "anh": 6.25, "total": 16.25}, {"sbd": "26202", "ten": "Bùi Phương Linh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 9, "toan": 4.0, "tv": 6.75, "anh": 5.5, "total": 16.25}, {"sbd": "26229", "ten": "Nguyễn Ngọc Bình Minh", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 10, "toan": 5.5, "tv": 5.5, "anh": 5.25, "total": 16.25}, {"sbd": "26266", "ten": "Nguyễn Thị Bích Ngọc", "gioitinh": "Nữ", "truong": "Xuân Huy", "phong": 11, "toan": 2.75, "tv": 6.75, "anh": 6.75, "total": 16.25}, {"sbd": "26400", "ten": "Cao Hà Anh Tuấn", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 17, "toan": 5.5, "tv": 7.0, "anh": 3.75, "total": 16.25}, {"sbd": "26406", "ten": "Nguyễn Ngọc Cẩm Tú", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 17, "toan": 4.0, "tv": 8.0, "anh": 4.25, "total": 16.25}, {"sbd": "26416", "ten": "Triệu Vũ", "gioitinh": "Nam", "truong": "Supe", "phong": 17, "toan": 3.5, "tv": 5.5, "anh": 7.25, "total": 16.25}, {"sbd": "26045", "ten": "Đào Quang Bảo", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 2, "toan": 4.25, "tv": 6.75, "anh": 5.0, "total": 16.0}, {"sbd": "26150", "ten": "Nguyễn Quang Huy", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 6, "toan": 4.25, "tv": 7.0, "anh": 4.75, "total": 16.0}, {"sbd": "26205", "ten": "Nguyễn Gia Linh", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 9, "toan": 5.25, "tv": 7.0, "anh": 3.75, "total": 16.0}, {"sbd": "26286", "ten": "Nguyễn Yến Nhi", "gioitinh": "Nữ", "truong": "Phùng Nguyên 1", "phong": 12, "toan": 3.75, "tv": 8.0, "anh": 4.25, "total": 16.0}, {"sbd": "26290", "ten": "Trịnh Phương Nhung", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 12, "toan": 6.75, "tv": 5.75, "anh": 3.5, "total": 16.0}, {"sbd": "26422", "ten": "Trần Hải Yến", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 17, "toan": 5.5, "tv": 6.5, "anh": 4.0, "total": 16.0}, {"sbd": "26111", "ten": "Cao Minh Đức", "gioitinh": "Nam", "truong": "Supe", "phong": 5, "toan": 3.5, "tv": 5.5, "anh": 6.75, "total": 15.75}, {"sbd": "26134", "ten": "Nguyễn Ngọc Hân", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 6, "toan": 4.5, "tv": 7.0, "anh": 4.25, "total": 15.75}, {"sbd": "26255", "ten": "Trần Khả Ngân", "gioitinh": "Nữ", "truong": "Supe", "phong": 11, "toan": 2.0, "tv": 8.25, "anh": 5.5, "total": 15.75}, {"sbd": "26264", "ten": "Nguyễn Hồng Ngọc", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 11, "toan": 2.0, "tv": 7.75, "anh": 6.0, "total": 15.75}, {"sbd": "26280", "ten": "Hà Gia Nhi", "gioitinh": "Nữ", "truong": "Supe", "phong": 12, "toan": 2.75, "tv": 8.25, "anh": 4.75, "total": 15.75}, {"sbd": "26302", "ten": "Nguyễn Minh Phú", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 13, "toan": 4.75, "tv": 7.25, "anh": 3.75, "total": 15.75}, {"sbd": "26311", "ten": "Nguyễn Minh Phương", "gioitinh": "Nữ", "truong": "Thống Nhất", "phong": 13, "toan": 3.0, "tv": 6.75, "anh": 6.0, "total": 15.75}, {"sbd": "26011", "ten": "Nông Đặng Thúy An", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 1, "toan": 4.25, "tv": 7.5, "anh": 3.75, "total": 15.5}, {"sbd": "26048", "ten": "Nguyễn Quốc Bảo", "gioitinh": "Nam", "truong": "Supe", "phong": 2, "toan": 3.0, "tv": 6.25, "anh": 6.25, "total": 15.5}, {"sbd": "26122", "ten": "Nguyễn Phan Trà Giang", "gioitinh": "Nữ", "truong": "Supe", "phong": 5, "toan": 3.0, "tv": 6.75, "anh": 5.75, "total": 15.5}, {"sbd": "26185", "ten": "Nguyễn Anh Khoa", "gioitinh": "Nam", "truong": "Bản Nguyên 1", "phong": 8, "toan": 6.5, "tv": 4.0, "anh": 5.0, "total": 15.5}, {"sbd": "26253", "ten": "Nguyễn Kim Ngân", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 11, "toan": 3.25, "tv": 7.5, "anh": 4.75, "total": 15.5}, {"sbd": "26278", "ten": "Nguyễn Quang Nhật", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 12, "toan": 5.25, "tv": 7.25, "anh": 3.0, "total": 15.5}, {"sbd": "26312", "ten": "Nguyễn Thị Ninh Phương", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 13, "toan": 4.25, "tv": 7.0, "anh": 4.25, "total": 15.5}, {"sbd": "26318", "ten": "Nguyễn Minh Quang", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 13, "toan": 4.25, "tv": 7.5, "anh": 3.75, "total": 15.5}, {"sbd": "26349", "ten": "Nguyễn Ngọc Thanh", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 14, "toan": 4.0, "tv": 7.5, "anh": 4.0, "total": 15.5}, {"sbd": "26100", "ten": "Nguyễn Đức Đam", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 4, "toan": 2.5, "tv": 7.0, "anh": 5.75, "total": 15.25}, {"sbd": "26144", "ten": "Vũ Huy Hoàng", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 6, "toan": 3.5, "tv": 6.75, "anh": 5.0, "total": 15.25}, {"sbd": "26147", "ten": "Nguyễn Đức Huy", "gioitinh": "Nam", "truong": "Supe", "phong": 6, "toan": 3.75, "tv": 6.25, "anh": 5.25, "total": 15.25}, {"sbd": "26148", "ten": "Nguyễn Khánh Huy", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 6, "toan": 3.25, "tv": 6.25, "anh": 5.75, "total": 15.25}, {"sbd": "26184", "ten": "Lê Anh Khoa", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 8, "toan": 4.25, "tv": 4.75, "anh": 6.25, "total": 15.25}, {"sbd": "26234", "ten": "Lý Ngọc My Na", "gioitinh": "Nữ", "truong": "Chu Hóa", "phong": 10, "toan": 4.0, "tv": 8.0, "anh": 3.25, "total": 15.25}, {"sbd": "26254", "ten": "Nguyễn Vũ Kim Ngân", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 11, "toan": 4.75, "tv": 6.5, "anh": 4.0, "total": 15.25}, {"sbd": "26369", "ten": "Vũ Ngọc Anh Thư", "gioitinh": "Nữ", "truong": "Vân Cơ", "phong": 15, "toan": 2.25, "tv": 6.25, "anh": 6.75, "total": 15.25}, {"sbd": "26006", "ten": "Ngô Gia Đức An", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 1, "toan": 5.75, "tv": 6.25, "anh": 3.0, "total": 15.0}, {"sbd": "26090", "ten": "Tạ Anh Dũng", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 4, "toan": 6.25, "tv": 5.0, "anh": 3.75, "total": 15.0}, {"sbd": "26093", "ten": "Cao Thùy Dương", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 4, "toan": 6.25, "tv": 4.5, "anh": 4.25, "total": 15.0}, {"sbd": "26128", "ten": "Bùi Đức Hải", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 6, "toan": 4.75, "tv": 6.5, "anh": 3.75, "total": 15.0}, {"sbd": "26164", "ten": "Nguyễn Quang Hưng", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 7, "toan": 4.0, "tv": 6.75, "anh": 4.25, "total": 15.0}, {"sbd": "26192", "ten": "Hoàng Tuấn Kiệt", "gioitinh": "Nam", "truong": "Thanh Đình", "phong": 8, "toan": 4.0, "tv": 7.5, "anh": 3.5, "total": 15.0}, {"sbd": "26308", "ten": "Nguyễn Diễm Phương", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 13, "toan": 2.0, "tv": 6.25, "anh": 6.75, "total": 15.0}, {"sbd": "26399", "ten": "Nguyễn Hoàng Đức Trường", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 17, "toan": 4.25, "tv": 7.0, "anh": 3.75, "total": 15.0}, {"sbd": "26401", "ten": "Đỗ Anh Tuấn", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 17, "toan": 4.25, "tv": 6.5, "anh": 4.25, "total": 15.0}, {"sbd": "26026", "ten": "Nguyễn Minh Anh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 2, "toan": 3.5, "tv": 6.25, "anh": 5.0, "total": 14.75}, {"sbd": "26039", "ten": "Quách Châu Anh", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 2, "toan": 2.0, "tv": 7.25, "anh": 5.5, "total": 14.75}, {"sbd": "26049", "ten": "Trần Gia Bảo", "gioitinh": "Nam", "truong": "Supe", "phong": 2, "toan": 3.5, "tv": 4.75, "anh": 6.5, "total": 14.75}, {"sbd": "26116", "ten": "Nguyễn Hữu Đức", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 5, "toan": 2.5, "tv": 6.0, "anh": 6.25, "total": 14.75}, {"sbd": "26169", "ten": "Trần Mai Hương", "gioitinh": "Nữ", "truong": "Supe", "phong": 7, "toan": 2.75, "tv": 6.75, "anh": 5.25, "total": 14.75}, {"sbd": "26174", "ten": "Trương Thái Khang", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 7, "toan": 6.5, "tv": 4.25, "anh": 4.0, "total": 14.75}, {"sbd": "26199", "ten": "Nguyễn Tùng Lâm", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 8, "toan": 5.5, "tv": 6.5, "anh": 2.75, "total": 14.75}, {"sbd": "26298", "ten": "Nguyễn Đan Phong", "gioitinh": "Nam", "truong": "Supe", "phong": 12, "toan": 3.75, "tv": 6.25, "anh": 4.75, "total": 14.75}, {"sbd": "26331", "ten": "Lê Ngân Quỳnh", "gioitinh": "Nữ", "truong": "Thanh Đình", "phong": 14, "toan": 1.25, "tv": 7.0, "anh": 6.5, "total": 14.75}, {"sbd": "26364", "ten": "Đinh Trung Thịnh", "gioitinh": "Nam", "truong": "Thanh Đình", "phong": 15, "toan": 3.75, "tv": 6.5, "anh": 4.5, "total": 14.75}, {"sbd": "26046", "ten": "Lê Quân Bảo", "gioitinh": "Nam", "truong": "Supe", "phong": 2, "toan": 4.5, "tv": 5.75, "anh": 4.25, "total": 14.5}, {"sbd": "26064", "ten": "Nguyễn Bùi Quỳnh Chi", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 3, "toan": 1.0, "tv": 6.5, "anh": 7.0, "total": 14.5}, {"sbd": "26065", "ten": "Nguyễn Hoàng Mai Chi", "gioitinh": "Nữ", "truong": "Supe", "phong": 3, "toan": 1.75, "tv": 7.0, "anh": 5.75, "total": 14.5}, {"sbd": "26145", "ten": "Bùi Thu Huế", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 6, "toan": 3.0, "tv": 6.75, "anh": 4.75, "total": 14.5}, {"sbd": "26238", "ten": "Lê Chí Nam", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 10, "toan": 2.0, "tv": 6.0, "anh": 6.5, "total": 14.5}, {"sbd": "26258", "ten": "Hoàng Bích Ngọc", "gioitinh": "Nữ", "truong": "Thanh Đình", "phong": 11, "toan": 2.5, "tv": 8.25, "anh": 3.75, "total": 14.5}, {"sbd": "26386", "ten": "Phan Huyền Trang", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 16, "toan": 2.25, "tv": 6.5, "anh": 5.75, "total": 14.5}, {"sbd": "26196", "ten": "Lê Phúc Lâm", "gioitinh": "Nam", "truong": "Supe", "phong": 8, "toan": 2.5, "tv": 5.25, "anh": 6.5, "total": 14.25}, {"sbd": "26256", "ten": "Đặng Minh Nghĩa", "gioitinh": "Nam", "truong": "Thanh Miếu", "phong": 11, "toan": 3.5, "tv": 5.5, "anh": 5.25, "total": 14.25}, {"sbd": "26362", "ten": "Triệu Phương Thảo", "gioitinh": "Nữ", "truong": "Supe", "phong": 15, "toan": 4.0, "tv": 6.5, "anh": 3.75, "total": 14.25}, {"sbd": "26367", "ten": "Nguyễn Minh Thuận", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 15, "toan": 3.5, "tv": 6.5, "anh": 4.25, "total": 14.25}, {"sbd": "26413", "ten": "Nguyễn Phúc Vinh", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 17, "toan": 3.5, "tv": 5.0, "anh": 5.75, "total": 14.25}, {"sbd": "26047", "ten": "Nguyễn Gia Bảo", "gioitinh": "Nam", "truong": "Supe", "phong": 2, "toan": 4.25, "tv": 6.0, "anh": 3.75, "total": 14.0}, {"sbd": "26120", "ten": "Vũ Anh Đức", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 5, "toan": 3.0, "tv": 7.25, "anh": 3.75, "total": 14.0}, {"sbd": "26142", "ten": "Hoàng Như Hoàng", "gioitinh": "Nam", "truong": "Thanh Đình", "phong": 6, "toan": 2.0, "tv": 7.25, "anh": 4.75, "total": 14.0}, {"sbd": "26261", "ten": "Ngô Minh Ngọc", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 11, "toan": 3.0, "tv": 6.75, "anh": 4.25, "total": 14.0}, {"sbd": "26329", "ten": "Bùi Diễm Quỳnh", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 14, "toan": 3.0, "tv": 7.0, "anh": 4.0, "total": 14.0}, {"sbd": "26353", "ten": "Vương Đức Thành", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 15, "toan": 3.25, "tv": 6.5, "anh": 4.25, "total": 14.0}, {"sbd": "26365", "ten": "Nguyễn Tiến Thịnh", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 15, "toan": 3.25, "tv": 6.25, "anh": 4.5, "total": 14.0}, {"sbd": "26390", "ten": "Vương Thanh Trà", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 16, "toan": 2.25, "tv": 5.5, "anh": 6.25, "total": 14.0}, {"sbd": "26415", "ten": "Tạ Quang Vinh", "gioitinh": "Nam", "truong": "Supe", "phong": 17, "toan": 3.25, "tv": 6.0, "anh": 4.75, "total": 14.0}, {"sbd": "26051", "ten": "Phan Thị Ngọc Bích", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 3, "toan": 3.25, "tv": 6.75, "anh": 3.75, "total": 13.75}, {"sbd": "26058", "ten": "Nguyễn Ngọc Bảo Châu", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 3, "toan": 2.75, "tv": 6.25, "anh": 4.75, "total": 13.75}, {"sbd": "26068", "ten": "Nguyễn Quỳnh Chi", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 3, "toan": 3.25, "tv": 6.75, "anh": 3.75, "total": 13.75}, {"sbd": "26076", "ten": "Triệu Thành Công", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 4, "toan": 2.5, "tv": 6.0, "anh": 5.25, "total": 13.75}, {"sbd": "26096", "ten": "Hà Hoàng Dương", "gioitinh": "Nữ", "truong": "Thanh Đình", "phong": 4, "toan": 4.0, "tv": 5.0, "anh": 4.75, "total": 13.75}, {"sbd": "26248", "ten": "Nguyễn Thị Quỳnh Nga", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 10, "toan": 2.25, "tv": 6.75, "anh": 4.75, "total": 13.75}, {"sbd": "26285", "ten": "Nguyễn Yến Nhi", "gioitinh": "Nữ", "truong": "Tiên Kiên", "phong": 12, "toan": 1.75, "tv": 7.5, "anh": 4.5, "total": 13.75}, {"sbd": "26303", "ten": "Đoàn Xuân Phúc", "gioitinh": "Nam", "truong": "Supe", "phong": 13, "toan": 3.5, "tv": 6.0, "anh": 4.25, "total": 13.75}, {"sbd": "26321", "ten": "Bùi Minh Quân", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 13, "toan": 3.5, "tv": 6.0, "anh": 4.25, "total": 13.75}, {"sbd": "26325", "ten": "Quản Anh Quân", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 13, "toan": 3.0, "tv": 6.75, "anh": 4.0, "total": 13.75}, {"sbd": "26336", "ten": "Nguyễn Ngọc Sơn", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 14, "toan": 3.5, "tv": 4.5, "anh": 5.75, "total": 13.75}, {"sbd": "26012", "ten": "Phạm Vũ Bình An", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 1, "toan": 3.25, "tv": 5.75, "anh": 4.5, "total": 13.5}, {"sbd": "26017", "ten": "Hà Phương Anh", "gioitinh": "Nữ", "truong": "Chu Hóa", "phong": 1, "toan": 2.75, "tv": 7.25, "anh": 3.5, "total": 13.5}, {"sbd": "26057", "ten": "Nguyễn Minh Châu", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 3, "toan": 1.5, "tv": 5.75, "anh": 6.25, "total": 13.5}, {"sbd": "26106", "ten": "Nguyễn Thành Đạt", "gioitinh": "Nam", "truong": "Tiên Kiên", "phong": 5, "toan": 1.75, "tv": 6.0, "anh": 5.75, "total": 13.5}, {"sbd": "26210", "ten": "Nguyễn Thị Phương Linh", "gioitinh": "Nữ", "truong": "Tiên Kiên", "phong": 9, "toan": 2.75, "tv": 7.0, "anh": 3.75, "total": 13.5}, {"sbd": "26213", "ten": "Triệu Kiều Linh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 9, "toan": 2.75, "tv": 4.75, "anh": 6.0, "total": 13.5}, {"sbd": "26247", "ten": "Triệu Tiến Nam", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 10, "toan": 3.75, "tv": 6.0, "anh": 3.75, "total": 13.5}, {"sbd": "26313", "ten": "Phan Nhã Phương", "gioitinh": "Nữ", "truong": "Bản Nguyên 1", "phong": 13, "toan": 2.25, "tv": 6.5, "anh": 4.75, "total": 13.5}, {"sbd": "26083", "ten": "Phạm Đức Duy", "gioitinh": "Nam", "truong": "Bản Nguyên 1", "phong": 4, "toan": 3.75, "tv": 6.5, "anh": 3.0, "total": 13.25}, {"sbd": "26130", "ten": "Nguyễn Minh Hằng", "gioitinh": "Nữ", "truong": "Gia Cẩm", "phong": 6, "toan": 2.75, "tv": 5.25, "anh": 5.25, "total": 13.25}, {"sbd": "26208", "ten": "Nguyễn Khánh Linh", "gioitinh": "Nữ", "truong": "Vĩnh Lại", "phong": 9, "toan": 2.0, "tv": 7.0, "anh": 4.25, "total": 13.25}, {"sbd": "26306", "ten": "Đỗ Thảo Phương", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 13, "toan": 0.75, "tv": 6.25, "anh": 6.25, "total": 13.25}, {"sbd": "26334", "ten": "Thạch Trúc Quỳnh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 14, "toan": 3.0, "tv": 6.0, "anh": 4.25, "total": 13.25}, {"sbd": "26338", "ten": "Phùng Bảo Sơn", "gioitinh": "Nam", "truong": "Tiên Kiên", "phong": 14, "toan": 4.0, "tv": 4.5, "anh": 4.75, "total": 13.25}, {"sbd": "26343", "ten": "Nguyễn Văn Tài", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 14, "toan": 3.5, "tv": 6.5, "anh": 3.25, "total": 13.25}, {"sbd": "26360", "ten": "Nguyễn Thị Thanh Thảo", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 15, "toan": 2.0, "tv": 7.0, "anh": 4.25, "total": 13.25}, {"sbd": "26394", "ten": "Nguyễn Minh Trí", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 16, "toan": 3.0, "tv": 6.0, "anh": 4.25, "total": 13.25}, {"sbd": "26050", "ten": "Bùi Xuân Bắc", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 2, "toan": 1.25, "tv": 7.0, "anh": 4.75, "total": 13.0}, {"sbd": "26158", "ten": "Lê Việt Hùng", "gioitinh": "Nam", "truong": "Thanh Đình", "phong": 7, "toan": 3.25, "tv": 6.0, "anh": 3.75, "total": 13.0}, {"sbd": "26166", "ten": "Nguyễn Quỳnh Hương", "gioitinh": "Nữ", "truong": "Tiên Kiên", "phong": 7, "toan": 3.0, "tv": 6.5, "anh": 3.5, "total": 13.0}, {"sbd": "26236", "ten": "Hán Đức Nam", "gioitinh": "Nam", "truong": "Tiên Kiên", "phong": 10, "toan": 2.5, "tv": 6.25, "anh": 4.25, "total": 13.0}, {"sbd": "26240", "ten": "Ngô Phùng Bảo Nam", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 10, "toan": 1.5, "tv": 7.5, "anh": 4.0, "total": 13.0}, {"sbd": "26310", "ten": "Nguyễn Khánh Phương", "gioitinh": "Nữ", "truong": "Supe", "phong": 13, "toan": 3.25, "tv": 5.5, "anh": 4.25, "total": 13.0}, {"sbd": "26317", "ten": "Nguyễn Bích Phượng", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 13, "toan": 2.0, "tv": 7.5, "anh": 3.5, "total": 13.0}, {"sbd": "26345", "ten": "Vũ Thái Tài", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 14, "toan": 2.25, "tv": 6.75, "anh": 4.0, "total": 13.0}, {"sbd": "26387", "ten": "Tạ Kiều Trang", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 16, "toan": 1.5, "tv": 7.5, "anh": 4.0, "total": 13.0}, {"sbd": "26105", "ten": "Nguyễn Duy Đạt", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 5, "toan": 3.25, "tv": 5.5, "anh": 4.0, "total": 12.75}, {"sbd": "26135", "ten": "Lê Thanh Hiền", "gioitinh": "Nữ", "truong": "Chu Hóa", "phong": 6, "toan": 4.0, "tv": 5.5, "anh": 3.25, "total": 12.75}, {"sbd": "26260", "ten": "Lưu Quách Huyền Ngọc", "gioitinh": "Nữ", "truong": "Supe", "phong": 11, "toan": 3.25, "tv": 6.0, "anh": 3.5, "total": 12.75}, {"sbd": "26279", "ten": "Nguyễn Tuệ Nhật", "gioitinh": "Nam", "truong": "Supe", "phong": 12, "toan": 3.75, "tv": 4.5, "anh": 4.5, "total": 12.75}, {"sbd": "26299", "ten": "Nguyễn Đình Phong", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 12, "toan": 2.75, "tv": 3.75, "anh": 6.25, "total": 12.75}, {"sbd": "26391", "ten": "Nguyễn Ngọc Trâm", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 16, "toan": 2.25, "tv": 7.25, "anh": 3.25, "total": 12.75}, {"sbd": "26405", "ten": "Nguyễn Sơn Tùng", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 17, "toan": 4.0, "tv": 6.0, "anh": 2.75, "total": 12.75}, {"sbd": "26294", "ten": "Nguyễn Hoàng Phát", "gioitinh": "Nam", "truong": "Tiên Kiên", "phong": 12, "toan": 2.25, "tv": 4.75, "anh": 5.5, "total": 12.5}, {"sbd": "26118", "ten": "Phan Tiến Đức", "gioitinh": "Nam", "truong": "Supe", "phong": 5, "toan": 4.0, "tv": 5.25, "anh": 3.0, "total": 12.25}, {"sbd": "26326", "ten": "Triệu Anh Quân", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 14, "toan": 1.5, "tv": 6.75, "anh": 4.0, "total": 12.25}, {"sbd": "26383", "ten": "Nguyễn Thị Ngọc Trang", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 16, "toan": 1.5, "tv": 6.5, "anh": 4.25, "total": 12.25}, {"sbd": "26055", "ten": "Đỗ Nguyễn Minh Châu", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 3, "toan": 1.0, "tv": 6.5, "anh": 4.5, "total": 12.0}, {"sbd": "26082", "ten": "Nguyễn Đăng Duy", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 4, "toan": 3.0, "tv": 6.0, "anh": 3.0, "total": 12.0}, {"sbd": "26125", "ten": "Nguyễn Ngọc Hà", "gioitinh": "Nữ", "truong": "Sơn Vi", "phong": 5, "toan": 1.5, "tv": 6.5, "anh": 4.0, "total": 12.0}, {"sbd": "26151", "ten": "Nguyễn Quang Huy", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 7, "toan": 2.0, "tv": 6.5, "anh": 3.5, "total": 12.0}, {"sbd": "26156", "ten": "Phạm Thiên Tuệ Huyền", "gioitinh": "Nữ", "truong": "Cao Xá", "phong": 7, "toan": 2.75, "tv": 4.5, "anh": 4.75, "total": 12.0}, {"sbd": "26215", "ten": "Triệu Vũ Khánh Linh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 9, "toan": 2.0, "tv": 6.25, "anh": 3.75, "total": 12.0}, {"sbd": "26252", "ten": "Nguyễn Kim Ngân", "gioitinh": "Nữ", "truong": "Phùng Nguyên 2", "phong": 11, "toan": 2.25, "tv": 6.25, "anh": 3.5, "total": 12.0}, {"sbd": "26295", "ten": "Triệu Đức Phát", "gioitinh": "Nam", "truong": "Tiên Kiên", "phong": 12, "toan": 3.0, "tv": 6.0, "anh": 3.0, "total": 12.0}, {"sbd": "26335", "ten": "Hoàng Tuấn Sơn", "gioitinh": "Nam", "truong": "Tiên Kiên", "phong": 14, "toan": 3.5, "tv": 4.25, "anh": 4.25, "total": 12.0}, {"sbd": "26418", "ten": "Ngô Hoài Hạ Vy", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 17, "toan": 1.25, "tv": 6.0, "anh": 4.75, "total": 12.0}, {"sbd": "26080", "ten": "Phan Huyền Diệu", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 4, "toan": 3.0, "tv": 5.5, "anh": 3.25, "total": 11.75}, {"sbd": "26089", "ten": "Quách Tuấn Dũng", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 4, "toan": 1.75, "tv": 6.5, "anh": 3.5, "total": 11.75}, {"sbd": "26119", "ten": "Triệu Anh Đức", "gioitinh": "Nam", "truong": "Hy Cương", "phong": 5, "toan": 3.25, "tv": 5.5, "anh": 3.0, "total": 11.75}, {"sbd": "26243", "ten": "Nguyễn Hải Nam", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 10, "toan": 3.0, "tv": 4.75, "anh": 4.0, "total": 11.75}, {"sbd": "26322", "ten": "Bùi Minh Quân", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 13, "toan": 2.5, "tv": 5.75, "anh": 3.5, "total": 11.75}, {"sbd": "26376", "ten": "Nguyễn Đức Tiến Toàn", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 16, "toan": 2.25, "tv": 6.25, "anh": 3.25, "total": 11.75}, {"sbd": "26114", "ten": "Ngô Anh Đức", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 5, "toan": 0.75, "tv": 6.25, "anh": 4.5, "total": 11.5}, {"sbd": "26182", "ten": "Phạm Hữu Khiêm", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 8, "toan": 4.0, "tv": 4.0, "anh": 3.5, "total": 11.5}, {"sbd": "26316", "ten": "Triệu Anh Phương", "gioitinh": "Nam", "truong": "Sơn Vi", "phong": 13, "toan": 2.5, "tv": 5.5, "anh": 3.5, "total": 11.5}, {"sbd": "26327", "ten": "Đỗ Thị Bảo Quyên", "gioitinh": "Nữ", "truong": "Supe", "phong": 14, "toan": 1.75, "tv": 6.0, "anh": 3.75, "total": 11.5}, {"sbd": "26351", "ten": "Nguyễn Tuấn Thành", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 15, "toan": 3.25, "tv": 4.5, "anh": 3.75, "total": 11.5}, {"sbd": "26389", "ten": "Trần Quỳnh Trang", "gioitinh": "Nữ", "truong": "Thạch Sơn", "phong": 16, "toan": 0.75, "tv": 4.5, "anh": 6.25, "total": 11.5}, {"sbd": "26115", "ten": "Nguyễn Hoàng Đức", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 5, "toan": 2.25, "tv": 5.0, "anh": 4.0, "total": 11.25}, {"sbd": "26250", "ten": "Đinh Thị Kim Ngân", "gioitinh": "Nữ", "truong": "Thanh Đình", "phong": 10, "toan": 1.5, "tv": 6.5, "anh": 3.25, "total": 11.25}, {"sbd": "26265", "ten": "Nguyễn Minh Ngọc", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 11, "toan": 1.5, "tv": 6.0, "anh": 3.75, "total": 11.25}, {"sbd": "26324", "ten": "Nguyễn Mạnh Quân", "gioitinh": "Nam", "truong": "Thụy Vân", "phong": 13, "toan": 1.25, "tv": 6.0, "anh": 3.75, "total": 11.0}, {"sbd": "26018", "ten": "Hoàng Tuấn Anh", "gioitinh": "Nam", "truong": "Supe", "phong": 1, "toan": 0.75, "tv": 5.0, "anh": 5.0, "total": 10.75}, {"sbd": "26127", "ten": "Trần Gia Hào", "gioitinh": "Nam", "truong": "Thạch Sơn", "phong": 6, "toan": 2.25, "tv": 4.25, "anh": 4.25, "total": 10.75}, {"sbd": "26140", "ten": "Phạm Hoàng Hiệp", "gioitinh": "Nam", "truong": "Phùng Nguyên 2", "phong": 6, "toan": 2.25, "tv": 4.0, "anh": 4.5, "total": 10.75}, {"sbd": "26272", "ten": "Nguyễn Đan Nguyên", "gioitinh": "Nam", "truong": "Supe", "phong": 11, "toan": 1.75, "tv": 6.25, "anh": 2.75, "total": 10.75}, {"sbd": "26078", "ten": "Chử Ngọc Diệp", "gioitinh": "Nữ", "truong": "Tứ Xã 2", "phong": 4, "toan": 2.25, "tv": 5.0, "anh": 3.25, "total": 10.5}, {"sbd": "26081", "ten": "Lê An Duy", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 4, "toan": 0.75, "tv": 6.25, "anh": 3.5, "total": 10.5}, {"sbd": "26157", "ten": "Hà Mạnh Hùng", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 7, "toan": 1.25, "tv": 5.75, "anh": 3.5, "total": 10.5}, {"sbd": "26225", "ten": "Hà Khắc Hoàng Minh", "gioitinh": "Nam", "truong": "Chu Hóa", "phong": 9, "toan": 1.75, "tv": 5.75, "anh": 3.0, "total": 10.5}, {"sbd": "26242", "ten": "Nguyễn Hà Nam", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 10, "toan": 3.5, "tv": 4.25, "anh": 2.75, "total": 10.5}, {"sbd": "26412", "ten": "Hoàng Như Vinh", "gioitinh": "Nam", "truong": "Thanh Đình", "phong": 17, "toan": 2.25, "tv": 5.5, "anh": 2.75, "total": 10.5}, {"sbd": "26244", "ten": "Nguyễn Hoàng Nam", "gioitinh": "Nam", "truong": "Đình Tiên Hoàng", "phong": 10, "toan": 2.75, "tv": 4.0, "anh": 3.5, "total": 10.25}, {"sbd": "26397", "ten": "Đào Minh Trọng", "gioitinh": "Nam", "truong": "Supe", "phong": 16, "toan": 2.75, "tv": 3.75, "anh": 3.75, "total": 10.25}, {"sbd": "26172", "ten": "Lại Tuấn Khang", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 7, "toan": 2.25, "tv": 5.0, "anh": 2.75, "total": 10.0}, {"sbd": "26293", "ten": "Chu Trần Ngọc Phát", "gioitinh": "Nam", "truong": "CLC Hùng Vương", "phong": 12, "toan": 2.75, "tv": 3.5, "anh": 3.75, "total": 10.0}, {"sbd": "26330", "ten": "Hoàng Ngọc Khánh Quỳnh", "gioitinh": "Nữ", "truong": "Thanh Đình", "phong": 14, "toan": 1.5, "tv": 6.0, "anh": 2.5, "total": 10.0}, {"sbd": "26153", "ten": "Vy Quang Huy", "gioitinh": "Nam", "truong": "Thanh Đình", "phong": 7, "toan": 2.0, "tv": 4.5, "anh": 3.25, "total": 9.75}, {"sbd": "26043", "ten": "Hà Hoàng Ân", "gioitinh": "Nam", "truong": "Thanh Đình", "phong": 2, "toan": 0.5, "tv": 6.0, "anh": 3.0, "total": 9.5}, {"sbd": "26088", "ten": "Nguyễn Quang Dũng", "gioitinh": "Nam", "truong": "Cao Mại", "phong": 4, "toan": 3.0, "tv": 3.0, "anh": 3.5, "total": 9.5}, {"sbd": "26368", "ten": "Đỗ Thị Thu Thủy", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 15, "toan": 0.5, "tv": 6.0, "anh": 2.75, "total": 9.25}, {"sbd": "26027", "ten": "Nguyễn Minh Anh", "gioitinh": "Nữ", "truong": "Supe", "phong": 2, "toan": 1.0, "tv": 4.75, "anh": 3.25, "total": 9.0}, {"sbd": "26107", "ten": "Hoàng Hà Hải Đăng", "gioitinh": "Nam", "truong": "Cao Xá", "phong": 5, "toan": 2.75, "tv": 4.0, "anh": 2.25, "total": 9.0}, {"sbd": "26333", "ten": "Tạ Vân Quỳnh", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 14, "toan": 0.75, "tv": 5.0, "anh": 3.25, "total": 9.0}, {"sbd": "26056", "ten": "Nguyễn Bảo Châu", "gioitinh": "Nữ", "truong": "Cao Mại", "phong": 3, "toan": 2.5, "tv": 2.75, "anh": 3.25, "total": 8.5}, {"sbd": "26121", "ten": "Vũ Minh Đức", "gioitinh": "Nam", "truong": "Thanh Đình", "phong": 5, "toan": 2.25, "tv": 2.5, "anh": 2.75, "total": 7.5}];
+
+let DATA = RAW_FULL.map(r => ({...r}));
+let CFG = {sbd:'26161', title:'Tuyển sinh vào lớp 6 THCS Vũ Duệ năm học 2026-2027', unit:'Trường THCS Vũ Duệ', author:'Hà Việt Hùng'};
+let listTab = 'all';
+let colSort = 'total';
+let colDir = 'desc';
+let cmpInst = null, cmpGroupInst = null, cmpSubjectInst = null;
+const histInsts = {};
+
+// ===== INIT =====
+function init(){
+  // Populate school filter
+  const schools = [...new Set(DATA.map(s=>s.truong))].sort();
+  const fT = document.getElementById('filterTruong');
+  schools.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; fT.appendChild(o); });
+
+  // Populate room filter
+  const rooms = [...new Set(DATA.map(s=>s.phong))].sort((a,b)=>a-b);
+  const fP = document.getElementById('filterPhong');
+  rooms.forEach(r=>{ const o=document.createElement('option'); o.value=r; o.textContent='Phòng '+r; fP.appendChild(o); });
+
+  render();
+}
+
+function setListTab(t,btn){
+  listTab=t;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function recalcTotal(i){DATA[i].total=Math.round((DATA[i].toan+DATA[i].tv+DATA[i].anh)*100)/100;render();}
+
+// ===== SETTINGS =====
+function applyAll(){
+  CFG.sbd=document.getElementById('cfgSBD').value.trim();
+  render();
+}
+
+// ===== FILTERS & SORT =====
+function onFilterChange(){ render(); }
+function resetFilters(){
+  document.getElementById('searchBox').value='';
+  document.getElementById('filterTruong').value='';
+  document.getElementById('filterPhong').value='';
+  document.getElementById('sortSel').value='total';
+  colSort='total'; colDir='desc';
+  render();
+}
+function sortByCol(key){
+  if(colSort===key) colDir=colDir==='desc'?'asc':'desc';
+  else { colSort=key; colDir='desc'; }
+  // Sync select
+  document.getElementById('sortSel').value=colDir==='asc'?key+'_asc':key;
+  render();
+}
+
+function getFilteredData(){
+  const search=(document.getElementById('searchBox').value||'').trim().toLowerCase();
+  const truong=document.getElementById('filterTruong').value;
+  const phong=document.getElementById('filterPhong').value;
+  return DATA.filter(s=>{
+    if(search && !s.ten.toLowerCase().includes(search) && !String(s.sbd).includes(search)) return false;
+    if(truong && s.truong!==truong) return false;
+    if(phong && s.phong!=phong) return false;
+    return true;
+  });
+}
+
+function getSortKey(){
+  const sv=document.getElementById('sortSel').value;
+  if(sv.endsWith('_asc')) return {key:sv.replace('_asc',''), dir:'asc'};
+  return {key:sv, dir:'desc'};
+}
+
+// ===== CALC STATS =====
+function calcStats(){
+  const me=DATA.find(d=>String(d.sbd)===String(CFG.sbd));
+  const N=DATA.length;
+  const avg=k=>+(DATA.reduce((a,s)=>a+(s[k]||0),0)/N).toFixed(2);
+  const max=k=>Math.max(...DATA.map(s=>s[k]||0));
+  const rank=k=>[...DATA].sort((a,b)=>(b[k]||0)-(a[k]||0)).findIndex(d=>String(d.sbd)===String(CFG.sbd))+1;
+  const top=r=>Math.round((N-r)/(N-1)*100);
+  if(!me) return null;
+  const rT=rank('total'),rM=rank('toan'),rV=rank('tv'),rA=rank('anh');
+  return {me,N,rT,rM,rV,rA,
+    topT:top(rT),topM:top(rM),topV:top(rV),topA:top(rA),
+    avgT:avg('total'),avgM:avg('toan'),avgV:avg('tv'),avgA:avg('anh'),
+    maxT:max('total'),maxM:max('toan'),maxV:max('tv'),maxA:max('anh'),
+    sorted:[...DATA].sort((a,b)=>(b.total||0)-(a.total||0))
+  };
+}
+
+function scClass(v,max){
+  if(v==null)return '';
+  const p=v/max;
+  if(p>=0.8)return 'sc-hi';
+  if(p>=0.5)return 'sc-mid';
+  return 'sc-lo';
+}
+function rankEl(r){
+  if(r===1)return `<span class="rank-no rn-gold">🥇</span>`;
+  if(r===2)return `<span class="rank-no rn-silver">🥈</span>`;
+  if(r===3)return `<span class="rank-no rn-bronze">🥉</span>`;
+  if(r<=20)return `<span class="rank-no rn-top">${r}</span>`;
+  return `<span class="rank-no rn-norm">${r}</span>`;
+}
+
+// ===== COMPARISON PANEL =====
+function renderComparePanel(filtered){
+  const truong=document.getElementById('filterTruong').value;
+  const phong=document.getElementById('filterPhong').value;
+  const panel=document.getElementById('cmpPanel');
+
+  if(!truong && !phong){ panel.style.display='none'; return; }
+  panel.style.display='block';
+
+  const groupLabel = truong ? `Trường: ${truong}` : `Phòng thi ${phong}`;
+  document.getElementById('cmpTitle').textContent='📊 So sánh — ' + groupLabel;
+
+  const n=filtered.length;
+  const avg=k=>n?+(filtered.reduce((a,s)=>a+(s[k]||0),0)/n).toFixed(2):0;
+  const max=k=>n?Math.max(...filtered.map(s=>s[k]||0)):0;
+  const min=k=>n?Math.min(...filtered.map(s=>s[k]||0)):0;
+  const globalAvg=k=>+(DATA.reduce((a,s)=>a+(s[k]||0),0)/DATA.length).toFixed(2);
+
+  document.getElementById('cmpSubtitle').textContent=`${n} thí sinh / tổng ${DATA.length}`;
+
+  // Stats cards
+  document.getElementById('cmpStats').innerHTML=`
+    <div class="cmp-stat"><div class="cs-val">${n}</div><div class="cs-lbl">Số thí sinh</div></div>
+    <div class="cmp-stat"><div class="cs-val" style="color:var(--gold)">${avg('total')}</div><div class="cs-lbl">TB Tổng điểm</div></div>
+    <div class="cmp-stat"><div class="cs-val" style="color:var(--g)">${max('total')}</div><div class="cs-lbl">Điểm cao nhất</div></div>
+    <div class="cmp-stat"><div class="cs-val" style="color:var(--r)">${min('total')}</div><div class="cs-lbl">Điểm thấp nhất</div></div>
+    <div class="cmp-stat"><div class="cs-val" style="color:var(--y)">${avg('toan')}</div><div class="cs-lbl">TB Toán</div></div>
+    <div class="cmp-stat"><div class="cs-val" style="color:var(--g)">${avg('tv')}</div><div class="cs-lbl">TB Tiếng Việt</div></div>
+    <div class="cmp-stat"><div class="cs-val" style="color:var(--b)">${avg('anh')}</div><div class="cs-lbl">TB Tiếng Anh</div></div>
+    <div class="cmp-stat"><div class="cs-val" style="color:var(--t2)">${globalAvg('total')}</div><div class="cs-lbl">TB Toàn trường</div></div>
+  `;
+
+  // Chart 1: Distribution of total scores in this group
+  const bins=[0,10,14,16,18,20,22,24,26,27.1];
+  const binLabels=['<10','10-14','14-16','16-18','18-20','20-22','22-24','24-26','≥26'];
+  const counts=binLabels.map((_,i)=>filtered.filter(s=>(s.total||0)>=bins[i]&&(s.total||0)<bins[i+1]).length);
+  if(cmpGroupInst)cmpGroupInst.destroy();
+  cmpGroupInst=new Chart(document.getElementById('cmpGroupChart'),{
+    type:'bar',
+    data:{labels:binLabels,datasets:[{label:'Số TS',data:counts,backgroundColor:'rgba(59,130,246,0.7)',borderRadius:4}]},
+    options:{responsive:true,plugins:{legend:{display:false},title:{display:true,text:'Phân bố tổng điểm',color:'#94a3b8',font:{size:12}}},
+      scales:{x:{ticks:{color:'#94a3b8',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#94a3b8',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+
+  // Chart 2: Compare avg by subject: group vs all
+  if(cmpSubjectInst)cmpSubjectInst.destroy();
+  cmpSubjectInst=new Chart(document.getElementById('cmpSubjectChart'),{
+    type:'bar',
+    data:{
+      labels:['Toán','Tiếng Việt','Tiếng Anh'],
+      datasets:[
+        {label:groupLabel,data:[avg('toan'),avg('tv'),avg('anh')],backgroundColor:'rgba(244,63,94,0.75)',borderRadius:4},
+        {label:'Toàn trường',data:[globalAvg('toan'),globalAvg('tv'),globalAvg('anh')],backgroundColor:'rgba(71,85,105,0.7)',borderRadius:4}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}},title:{display:true,text:'TB từng môn so với toàn trường',color:'#94a3b8',font:{size:12}}},
+      scales:{x:{ticks:{color:'#94a3b8',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{min:0,max:10,ticks:{color:'#94a3b8',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}}}}
+  });
+}
+
+// ===== RENDER =====
+function render(){
+  const st=calcStats();
+  const filtered=getFilteredData();
+  const {key:sortKey, dir:sortDir}=getSortKey();
+
+  // Update column sort UI
+  colSort=sortKey; colDir=sortDir;
+  ['toan','tv','anh','total'].forEach(k=>{
+    const th=document.getElementById('th-'+k);
+    if(!th)return;
+    const label={toan:'Toán',tv:'T.Việt',anh:'T.Anh',total:'Tổng'}[k];
+    if(k===sortKey){ th.className='sortable-col sort-active'; th.textContent=label+(sortDir==='desc'?' ↓':' ↑'); }
+    else { th.className='sortable-col'; th.textContent=label+' ↕'; }
+  });
+
+  const filterCount=document.getElementById('filterCount');
+  filterCount.textContent=`Hiển thị ${filtered.length} / ${DATA.length} thí sinh`;
+
+  // Compare panel
+  renderComparePanel(filtered);
+
+  if(!st){
+    document.getElementById('kpiGrid').innerHTML='<p style="color:var(--t3);font-size:13px;grid-column:1/-1">Không tìm thấy SBD '+CFG.sbd+' — hãy nhập SBD hợp lệ trong tab Cài đặt.</p>';
+    renderList();return;
+  }
+  const {me,N,rT,rM,rV,rA,topT,avgT,avgM,avgV,avgA,maxT,maxM,maxV,maxA,sorted}=st;
+
+  // Header
+  document.getElementById('mainTitle').textContent=CFG.title;
+  document.getElementById('mainSBD').textContent='SBD '+CFG.sbd;
+  document.getElementById('mainMeta').innerHTML=`<span>📅 Ngày 13/06/2026</span><span>✍ Tổng hợp và thiết kế : ${CFG.author}</span><span>📊 ${N} thí sinh</span>`;
+
+  const monArr=[{n:'Toán',v:me.toan,r:rM},{n:'Tiếng Việt',v:me.tv,r:rV},{n:'Tiếng Anh',v:me.anh,r:rA}];
+  const monManh=monArr.reduce((a,b)=>a.v>b.v?a:b);
+  const aboveAvg=monArr.filter((m,i)=>m.v>=[avgM,avgV,avgA][i]).length;
+
+  document.getElementById('kpiGrid').innerHTML=`
+    <div class="kpi"><div class="kpi-label">Tổng điểm</div><div class="kpi-val" style="color:var(--r)">${me.total}</div><div class="kpi-sub">TB: ${avgT} · Cao nhất: ${maxT}</div></div>
+    <div class="kpi"><div class="kpi-label">Xếp hạng</div><div class="kpi-val" style="color:var(--gold)">#${rT}<span style="font-size:15px;color:var(--t3)">/${N}</span></div><div class="kpi-sub">Top ${topT}% thí sinh</div></div>
+    <div class="kpi"><div class="kpi-label">Môn mạnh nhất</div><div class="kpi-val" style="color:var(--g);font-size:20px">${monManh.n}</div><div class="kpi-sub">${monManh.v} điểm · Hạng #${monManh.r}</div></div>
+    <div class="kpi"><div class="kpi-label">Trên trung bình</div><div class="kpi-val" style="color:var(--b)">${aboveAvg}<span style="font-size:15px;color:var(--t3)">/3 môn</span></div><div class="kpi-sub">${me.total>avgT?'Trên':'Dưới'} TB tổng điểm</div></div>
+  `;
+
+  // Rank bars
+  const bars=[
+    {label:'Toán',score:me.toan,max:maxM,avg:avgM,rank:rM,color:'#f59e0b'},
+    {label:'Tiếng Việt',score:me.tv,max:maxV,avg:avgV,rank:rV,color:'#10b981'},
+    {label:'Tiếng Anh',score:me.anh,max:maxA,avg:avgA,rank:rA,color:'#3b82f6'},
+    {label:'Tổng điểm',score:me.total,max:maxT,avg:avgT,rank:rT,color:'#f43f5e'}
+  ];
+  document.getElementById('rankBars').innerHTML=bars.map(b=>{
+    const pct=(b.score/b.max)*100;
+    const avgPct=(b.avg/b.max)*100;
+    const badge=b.rank<=5?'<span class="badge badge-gold">🥇 Top 5</span>':b.rank<=20?'<span class="badge badge-blue">Top 20</span>':'<span class="badge badge-gray">Hạng '+b.rank+'</span>';
+    return `<div class="rank-bar">
+      <div class="rb-head"><span class="rb-label">${b.label}${badge}</span><span class="rb-rank">#${b.rank}/${N}</span></div>
+      <div class="rb-track"><div class="rb-fill" style="width:${pct}%;background:${b.color}"></div><div class="rb-avg" style="left:${avgPct}%"></div></div>
+      <div class="rb-score">${b.score} / ${b.max} · TB: ${b.avg}</div>
+    </div>`;
+  }).join('');
+
+  // Compare chart
+  if(cmpInst)cmpInst.destroy();
+  cmpInst=new Chart(document.getElementById('cmpChart'),{
+    type:'bar',
+    data:{
+      labels:['Toán','Tiếng Việt','Tiếng Anh','Tổng/3'],
+      datasets:[
+        {label:'SBD '+CFG.sbd,data:[me.toan,me.tv,me.anh,+(me.total/3).toFixed(2)],backgroundColor:'rgba(244,63,94,.8)'},
+        {label:'Trung bình',data:[avgM,avgV,avgA,+(avgT/3).toFixed(2)],backgroundColor:'rgba(71,85,105,.7)'},
+        {label:'Cao nhất',data:[maxM,maxV,maxA,+(maxT/3).toFixed(2)],backgroundColor:'rgba(251,191,36,.7)'}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},
+      scales:{x:{ticks:{color:'#94a3b8'},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#94a3b8'},grid:{color:'rgba(255,255,255,0.05)'},min:0,max:10}}}
+  });
+
+  // Histograms
+  const histCfg=[
+    {key:'toan',label:'Toán',color:'#f59e0b',score:me.toan},
+    {key:'tv',label:'Tiếng Việt',color:'#10b981',score:me.tv},
+    {key:'anh',label:'Tiếng Anh',color:'#3b82f6',score:me.anh}
+  ];
+  const bins=[0,2,4,6,7,8,10];
+  const binLabels=['0-2','2-4','4-6','6-7','7-8','8-10'];
+  document.getElementById('histRow').innerHTML=histCfg.map(h=>`<div class="card"><div class="card-title">Phân bố: ${h.label}</div><canvas id="hist_${h.key}" height="160"></canvas></div>`).join('');
+  histCfg.forEach(h=>{
+    if(histInsts[h.key])histInsts[h.key].destroy();
+    const counts=binLabels.map((_,i)=>DATA.filter(d=>d[h.key]>=bins[i]&&d[h.key]<bins[i+1]).length);
+    const myBin=binLabels.findIndex((_,i)=>h.score>=bins[i]&&h.score<bins[i+1]);
+    const colors=counts.map((_,i)=>i===myBin?h.color:'rgba(255,255,255,.1)');
+    histInsts[h.key]=new Chart(document.getElementById('hist_'+h.key),{
+      type:'bar',
+      data:{labels:binLabels,datasets:[{data:counts,backgroundColor:colors,borderRadius:4}]},
+      options:{responsive:true,plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#94a3b8',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#94a3b8',font:{size:10}},grid:{color:'rgba(255,255,255,0.05)'}}}}
+    });
+  });
+
+  // Summary table
+  document.getElementById('sumTbl').innerHTML=`
+    <thead><tr><th>Môn</th><th>Điểm</th><th>TB lớp</th><th>Cao nhất</th><th>Hạng</th><th>Top</th></tr></thead>
+    <tbody>
+      <tr><td>Toán</td><td class="hl">${me.toan}</td><td>${avgM}</td><td>${maxM}</td><td>#${rM}/${N}</td><td>${st.topM}%</td></tr>
+      <tr><td>Tiếng Việt</td><td class="hl">${me.tv}</td><td>${avgV}</td><td>${maxV}</td><td>#${rV}/${N}</td><td>${st.topV}%</td></tr>
+      <tr><td>Tiếng Anh</td><td class="hl">${me.anh}</td><td>${avgA}</td><td>${maxA}</td><td>#${rA}/${N}</td><td>${st.topA}%</td></tr>
+      <tr><td><b>Tổng điểm</b></td><td class="hl"><b>${me.total}</b></td><td>${avgT}</td><td>${maxT}</td><td><b>#${rT}/${N}</b></td><td><b>${topT}%</b></td></tr>
+    </tbody>`;
+
+  const nhx=me.total>=avgT?'trên':'dưới';
+  document.getElementById('noteBox').innerHTML=`
+    🎯 <b>SBD ${CFG.sbd}</b> đạt tổng <b>${me.total} điểm</b>, xếp hạng <b>#${rT}</b> trong ${N} thí sinh — thuộc <b>top ${topT}%</b>.<br><br>
+    📌 Điểm tổng ${nhx} trung bình lớp (${avgT}), cách thủ khoa <b>${(maxT-me.total).toFixed(2)} điểm</b>.<br><br>
+    💡 Môn mạnh nhất: <b>${monManh.n} (${monManh.v}đ)</b> — hạng #${monManh.r}/${N}.
+  `;
+
+  renderList();
+}
+
+function renderList(){
+  const filtered=getFilteredData();
+  const {key:sortKey, dir:sortDir}=getSortKey();
+
+  let rows=[...filtered].sort((a,b)=>sortDir==='desc'?(b[sortKey]||0)-(a[sortKey]||0):(a[sortKey]||0)-(b[sortKey]||0));
+
+  // Global rank based on total desc from full DATA
+  const globalRanked=[...DATA].sort((a,b)=>(b.total||0)-(a.total||0));
+  const globalRankMap={};
+  globalRanked.forEach((d,i)=>globalRankMap[d.sbd]=i+1);
+
+  // Local rank based on current sort
+  const localRankMap={};
+  rows.forEach((d,i)=>localRankMap[d.sbd]=i+1);
+
+  const meIdx=rows.findIndex(r=>String(r.sbd)===String(CFG.sbd));
+  let display=rows;
+  if(listTab==='top10')display=rows.slice(0,10);
+  else if(listTab==='top20')display=rows.slice(0,20);
+  else if(listTab==='near'){ const s=Math.max(0,meIdx-4);display=rows.slice(s,Math.min(rows.length,meIdx+6)); }
+
+  const maxToan=Math.max(...DATA.map(d=>d.toan||0));
+  const maxTV=Math.max(...DATA.map(d=>d.tv||0));
+  const maxAnh=Math.max(...DATA.map(d=>d.anh||0));
+  const maxTotal=Math.max(...DATA.map(d=>d.total||0));
+
+  document.getElementById('rankBody').innerHTML=display.map(d=>{
+    const gr=globalRankMap[d.sbd]||'?';
+    const lr=localRankMap[d.sbd]||'?';
+    const isMe=String(d.sbd)===String(CFG.sbd);
+    const rEl=rankEl(gr);
+    const showLocal = sortKey!=='total' || document.getElementById('filterTruong').value || document.getElementById('filterPhong').value;
+    const rankDisplay = showLocal && lr!==gr ? `${rEl}<span style="font-size:10px;color:var(--t3);margin-left:2px">(${lr})</span>` : rEl;
+    return `<tr class="${isMe?'me':''}">
+      <td>${rankDisplay}</td>
+      <td style="font-weight:600;color:${isMe?'var(--gold)':'var(--b)'}">${isMe?'⭐ ':''}${d.sbd}</td>
+      <td style="font-size:12px">${d.ten||'—'}</td>
+      <td style="font-size:11px;color:var(--t3)">${d.truong||'—'}</td>
+      <td style="text-align:center;font-size:12px">${d.phong||'—'}</td>
+      <td><span class="${scClass(d.toan,maxToan)}">${d.toan??'—'}</span></td>
+      <td><span class="${scClass(d.tv,maxTV)}">${d.tv??'—'}</span></td>
+      <td><span class="${scClass(d.anh,maxAnh)}">${d.anh??'—'}</span></td>
+      <td style="font-weight:700;font-size:13px;color:${isMe?'var(--gold)':'var(--t1)'}">${d.total??'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+init();
+</script>
+</body>
+</html>
